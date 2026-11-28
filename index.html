@@ -127,17 +127,6 @@
   .event-banner.hidden{display:none}
   @keyframes ev-pulse{0%,100%{opacity:1}50%{opacity:.85}}
 
-  /* Кнопка-тестер ивентов */
-  #event-test-btn{
-    position:fixed;top:8px;right:8px;z-index:60;
-    width:36px;height:36px;border-radius:50%;
-    background:var(--card2);color:var(--gold);
-    border:1px solid var(--line);padding:0;font-size:16px;
-    opacity:.45;transition:.15s;
-  }
-  #event-test-btn:hover{opacity:1}
-  #event-test-btn.forced{opacity:1;border-color:var(--gold);box-shadow:0 0 10px rgba(232,192,90,.5)}
-
   #pwa-install { position: fixed; bottom: 15px; right: 15px; z-index: 40; box-shadow: 0 4px 15px rgba(0,0,0,0.5); display: none; }
 </style>
 </head>
@@ -149,8 +138,6 @@
   <div class="creator-text">Создатель: <b>DenisCorp</b></div>
   <button class="gold" style="padding: 12px 30px; font-size: 16px;" onclick="closeSplash()">Играть</button>
 </div>
-
-<button id="event-test-btn" onclick="cycleEventTest()" title="Тест ивента">🧪</button>
 
 <div id="app">
 
@@ -279,15 +266,11 @@ const EVENTS = [
   }
 ];
 
+// Тест: ?event=halloween или ?event=new_year
 const TEST_EVENT = new URLSearchParams(location.search).get('event');
 let ACTIVE_EVENT = null;
-// undefined = реальная дата, null = все выключены, объект = форсирован
-let FORCED_EVENT = TEST_EVENT
-  ? (EVENTS.find(e => e.id === TEST_EVENT) || null)
-  : undefined;
 
 function getActiveEvent(date = new Date()){
-  if (FORCED_EVENT !== undefined) return FORCED_EVENT;
   if (TEST_EVENT) return EVENTS.find(e => e.id === TEST_EVENT) || null;
 
   const m = date.getMonth() + 1;
@@ -333,7 +316,6 @@ function refreshEventState(){
     else if (prev) log('📅 Ивент завершился.');
   }
   updateEventBanner();
-  updateEventTestBtn();
 }
 
 function updateEventBanner(){
@@ -346,33 +328,6 @@ function updateEventBanner(){
   el.className = 'event-banner ' + (ACTIVE_EVENT.cssClass || '');
   el.textContent = ACTIVE_EVENT.name + ' · ' +
     ACTIVE_EVENT.desc + ' · осталось ' + getEventDaysLeft(ACTIVE_EVENT) + ' дн.';
-}
-
-function updateEventTestBtn(){
-  const b = document.getElementById('event-test-btn');
-  if (!b) return;
-  b.classList.toggle('forced', FORCED_EVENT !== undefined);
-  b.title = '🧪 Тест ивента · режим: ' +
-    (FORCED_EVENT === undefined ? 'реальная дата'
-     : FORCED_EVENT === null ? 'выключено'
-     : FORCED_EVENT.name);
-}
-
-function cycleEventTest(){
-  const opts = [undefined, EVENTS[0], EVENTS[1], null];
-  const idx = opts.findIndex(o => {
-    if (o === undefined) return FORCED_EVENT === undefined;
-    if (o === null)      return FORCED_EVENT === null;
-    return FORCED_EVENT && FORCED_EVENT.id === o.id;
-  });
-  const next = opts[(idx + 1) % opts.length];
-  FORCED_EVENT = next;
-  refreshEventState();
-  render();
-  const label = next === undefined ? 'реальная дата'
-    : next === null ? 'все ивенты выключены'
-    : next.name;
-  log('🧪 Тест ивента: ' + label);
 }
 
 /* ---------- Состояние ---------- */
@@ -846,9 +801,7 @@ if (load()) {
   newGame();
 }
 
-updateEventTestBtn();
-
-// Автопереключение ивента при смене даты, если вкладка открыта
+// Автопереключение ивента, если игрок оставил вкладку открытой
 setInterval(() => {
   if (!S) return;
   const before = ACTIVE_EVENT ? ACTIVE_EVENT.id : null;
@@ -858,4 +811,4 @@ setInterval(() => {
 }, 60_000);
 </script>
 </body>
-</html>
+      </html>
