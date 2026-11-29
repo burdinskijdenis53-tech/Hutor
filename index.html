@@ -4,12 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Хутор — ферма, крафт, выживание, торговля</title>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#8fbf6a">
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="icon.svg">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Хутор">
 <style>
   :root{
     --bg:#0e1510; --card:#1e2b21; --card2:#26362a; --line:#33463a;
@@ -22,48 +16,28 @@
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   }
   #app{max-width:940px;margin:0 auto}
-
-  #splash-screen {
-    position: fixed; inset: 0; background: #0a100c; z-index: 9999;
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-    transition: opacity 0.5s ease;
-  }
-  #splash-screen.hide { opacity: 0; pointer-events: none; }
-  .splash-logo { font-size: 80px; margin-bottom: 10px; animation: float 3s ease-in-out infinite; }
-  @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
-  #splash-screen h1 { color: var(--green); margin: 0 0 10px 0; font-size: 28px; text-transform: uppercase; letter-spacing: 2px; }
-  .creator-text { color: var(--muted); font-size: 16px; margin-bottom: 30px; }
-  .creator-text b { color: var(--gold); font-size: 22px; text-shadow: 0 0 10px rgba(232,192,90,0.5); }
-
   h4{margin:14px 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-
-  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-bottom:10px}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
   .chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;text-align:center}
   .chip .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
   .chip .val{font-size:18px;font-weight:700;margin-top:2px}
   .bar{height:4px;background:#0e1510;border-radius:4px;margin-top:6px;overflow:hidden}
   .bar i{display:block;height:100%;border-radius:4px;transition:width .25s}
-
   .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
   .tabs button{
-    flex:1;min-width:110px;background:var(--card);color:var(--muted);border:1px solid var(--line);
+    flex:1;min-width:100px;background:var(--card);color:var(--muted);border:1px solid var(--line);
     border-radius:10px;padding:9px 6px;font-size:14px;cursor:pointer;font-weight:600;transition:.15s;
   }
   .tabs button.active{background:var(--green);color:#12200f;border-color:var(--green)}
   .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
   .panel.active{display:block}
-
-  #farm{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
-  .plot{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;min-height:130px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+  #farm{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+  .plot{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;min-height:118px;display:flex;flex-direction:column;justify-content:center;gap:6px}
   .plot.ready{border-color:var(--green);box-shadow:0 0 0 2px rgba(143,191,106,.25) inset}
+  .plot.locked{border-color:#5a4620;background:#2a2312;opacity:.95}
   .plot-emoji{font-size:30px;line-height:1}
   .plot-info{font-size:12px;color:var(--muted)}
-
-  .seed-grid { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-top: 4px; }
-  .seed-btn { flex: 1 1 40%; padding: 6px 2px; font-size: 11px; font-weight: bold; border-radius: 6px; }
-
-  .hint{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.45}
-
+  .plot button{width:100%}
   button{
     background:var(--green);color:#12200f;border:none;border-radius:9px;
     padding:8px 10px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit;
@@ -72,13 +46,11 @@
   button:disabled{opacity:.35;cursor:not-allowed}
   button.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
   button.gold{background:var(--gold);color:#2a2005}
-
   .actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
   .act{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
   .act .e{font-size:26px}
   .act .n{font-size:13px;font-weight:700;margin:4px 0 2px}
   .act .c{font-size:11px;color:var(--muted);margin-bottom:8px}
-
   .recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
   .recipe{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:6px}
   .recipe.owned{opacity:.6;border-color:var(--green)}
@@ -86,33 +58,25 @@
   .r-emoji{font-size:20px}
   .r-desc{font-size:11.5px;color:var(--muted);flex:1}
   .r-cost{font-size:13px;letter-spacing:1px}
-  .r-cost.lack{color:var(--red)}
-
   .shop-note{background:#2a2312;border:1px solid #4a3d1c;color:var(--gold);padding:9px 12px;border-radius:10px;font-size:13px;margin-bottom:4px}
   .shop-note.hot{background:#1f3312;border-color:#3f6b21;color:var(--green)}
   .shop-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
   .shop-row span:first-child{flex:1}
   .price{color:var(--gold);font-weight:700;min-width:64px;text-align:right}
   .shop-row button{padding:6px 12px;font-size:12px}
-  .sell-all{margin-top:12px;width:100%;padding:11px}
-
   .inv{display:flex;flex-wrap:wrap;gap:8px}
-  .item{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .item{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:13px;display:flex;align-items:center;gap:7px}
   .item button{padding:4px 8px;font-size:11px}
-
   #log{margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;max-height:150px;overflow-y:auto;font-size:13px}
   .log-item{padding:3px 0;color:#cfe0c8;border-bottom:1px solid rgba(255,255,255,.04)}
-
   #overlay{position:fixed;inset:0;background:rgba(5,10,7,.85);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
   #overlay.hidden{display:none}
   .modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;text-align:center;max-width:420px}
   .modal h2{margin:0 0 10px}
   .modal p{color:var(--muted);margin:0 0 20px;line-height:1.5}
-  .ov-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-  .hide{display:none}
   .goal{font-size:12px;color:var(--muted);margin-bottom:10px}
 
-  /* Ивенты */
+  /* Event banner */
   .event-banner{
     padding:10px 14px;border-radius:12px;margin:0 0 12px;text-align:center;
     font-weight:700;font-size:14px;
@@ -127,17 +91,52 @@
   .event-banner.hidden{display:none}
   @keyframes ev-pulse{0%,100%{opacity:1}50%{opacity:.85}}
 
-  #pwa-install { position: fixed; bottom: 15px; right: 15px; z-index: 40; box-shadow: 0 4px 15px rgba(0,0,0,0.5); display: none; }
+  /* Settings button */
+  #settings-btn{
+    position:fixed;top:8px;right:8px;z-index:60;
+    width:36px;height:36px;border-radius:50%;
+    background:var(--card2);color:var(--gold);
+    border:1px solid var(--line);padding:0;font-size:16px;
+    opacity:.55;transition:.15s;
+  }
+  #settings-btn:hover{opacity:1}
+
+  /* Settings overlay */
+  #settings-overlay{
+    position:fixed;inset:0;background:rgba(5,10,7,.72);z-index:70;
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  #settings-overlay.hidden{display:none}
+  .settings-card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:22px;max-width:360px;width:100%;
+    box-shadow:0 10px 40px rgba(0,0,0,.5);
+  }
+  .settings-card h3{margin:0 0 18px;font-size:16px;color:var(--gold);text-align:center}
+  .settings-row{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+  .settings-row .lbl{flex:0 0 92px;font-size:13px;color:var(--muted)}
+  .settings-row button{width:38px;height:38px;padding:0;border-radius:50%;font-size:16px;flex-shrink:0}
+  .settings-row input[type=range]{flex:1;accent-color:var(--green);cursor:pointer}
+  .settings-row .pct{width:40px;text-align:right;font-size:12px;color:var(--muted);flex-shrink:0}
+  .settings-row.muted input[type=range]{opacity:.35}
+
+  /* Leaderboard / stats */
+  .lb-table{width:100%;border-collapse:collapse;font-size:13px}
+  .lb-table th{padding:6px 4px;text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;border-bottom:1px solid var(--line);letter-spacing:.05em}
+  .lb-table td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap}
+  .lb-table tr.top1 td{color:var(--gold);font-weight:700}
+  .lb-table tr.top2 td{color:#c8c8c8;font-weight:600}
+  .lb-table tr.top3 td{color:#cd7f32;font-weight:600}
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;margin-bottom:12px}
+  .stat-item{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;display:flex;justify-content:space-between;font-size:13px}
+  .stat-item b{color:var(--gold)}
+  .stats-summary{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.9}
+  .stats-summary b{color:var(--gold)}
 </style>
 </head>
 <body>
 
-<div id="splash-screen">
-  <div class="splash-logo">🌻</div>
-  <h1>Хутор</h1>
-  <div class="creator-text">Создатель: <b>DenisCorp</b></div>
-  <button class="gold" style="padding: 12px 30px; font-size: 16px;" onclick="closeSplash()">Играть</button>
-</div>
+<button id="settings-btn" onclick="openSettings()" title="Настройки звука">⚙️</button>
 
 <div id="app">
 
@@ -149,7 +148,7 @@
     <div class="chip"><div class="lbl">Золото</div><div class="val" id="ui-gold" style="color:#e8c05a">20</div></div>
   </div>
 
-  <div class="goal" id="ui-goal">Цель: накопить 500 💰 и превратить хутор в процветающее хозяйство</div>
+  <div class="goal" id="ui-goal"></div>
   <div class="event-banner hidden" id="ui-event"></div>
 
   <div class="tabs">
@@ -158,11 +157,11 @@
     <button data-tab="craft">🔨 Крафт</button>
     <button data-tab="shop">🛒 Торговля</button>
     <button data-tab="inv">🎒 Сумка</button>
+    <button data-tab="stats">📊 Рекорды</button>
   </div>
 
   <div class="panel active" id="p-farm">
     <div id="farm"></div>
-    <div class="hint">Посадка бесплатная. Сбор урожая стоит 1 ⚡. Посевы без пугала могут склевать вороны.</div>
     <div style="margin-top:14px;display:flex;gap:10px">
       <button class="gold" style="flex:1;padding:12px" onclick="endDay()">🌙 Закончить день</button>
     </div>
@@ -179,21 +178,50 @@
   </div>
 
   <div class="panel" id="p-craft"><div class="recipes" id="craft"></div></div>
+
   <div class="panel" id="p-shop"><div id="shop"></div></div>
+
   <div class="panel" id="p-inv"><div class="inv" id="inv"></div></div>
+
+  <div class="panel" id="p-stats">
+    <h4>🏆 Таблица лидеров</h4>
+    <div id="leaderboard"></div>
+    <h4>📊 Статистика этой партии</h4>
+    <div id="stats-current"></div>
+  </div>
 
   <div id="log"></div>
 </div>
-
-<button id="pwa-install" class="gold" onclick="installPWA()">📲 Установить</button>
 
 <div id="overlay" class="hidden">
   <div class="modal">
     <h2 id="ov-title"></h2>
     <p id="ov-text"></p>
-    <div class="ov-btns">
-      <button id="ov-continue" class="gold hide" onclick="continueGame()">Продолжить играть</button>
-      <button onclick="restart()">Начать заново</button>
+    <button onclick="restart()">Начать заново</button>
+  </div>
+</div>
+
+<div id="settings-overlay" class="hidden" onclick="if(event.target===this) closeSettings()">
+  <div class="settings-card" onclick="event.stopPropagation()">
+    <h3>🔊 Настройки звука</h3>
+
+    <div class="settings-row" id="row-music">
+      <span class="lbl">🎵 Музыка</span>
+      <button id="music-toggle" onclick="toggleMusic()" title="Вкл/выкл музыку">🎵</button>
+      <input type="range" id="music-vol" min="0" max="100" value="35" oninput="setMusicVolume(this.value)">
+      <span class="pct" id="music-pct">35%</span>
+    </div>
+
+    <div class="settings-row" id="row-sfx">
+      <span class="lbl">🔊 Эффекты</span>
+      <button id="sfx-toggle" onclick="toggleSfx()" title="Вкл/выкл эффекты">🔊</button>
+      <input type="range" id="sfx-vol" min="0" max="100" value="80" oninput="setSfxVolume(this.value)">
+      <span class="pct" id="sfx-pct">80%</span>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <button class="ghost" style="flex:1" onclick="resetSoundSettings()">Сбросить</button>
+      <button class="gold" style="flex:1" onclick="closeSettings()">Готово</button>
     </div>
   </div>
 </div>
@@ -204,31 +232,22 @@ const NAMES = {
   wood:'Древесина', stone:'Камень', wheat:'Пшеница', carrot:'Морковь', fish:'Рыба',
   berries:'Ягоды', herb:'Травы', bread:'Хлеб', seeds_wheat:'Семена пшеницы',
   seeds_carrot:'Семена моркови', apple:'Яблоко',
-  pumpkin:'Тыква', tomato:'Помидор', cucumber:'Огурец', salad:'Салат',
-  seeds_pumpkin:'Семена тыквы', seeds_tomato:'Семена помидоров', seeds_cucumber:'Семена огурцов',
   candy:'Конфета', snowball:'Снежок'
 };
 const EMO = {
   wood:'🪵', stone:'🪨', wheat:'🌾', carrot:'🥕', fish:'🐟', berries:'🫐',
   herb:'🌿', bread:'🍞', seeds_wheat:'🌱', seeds_carrot:'🌰', apple:'🍎',
-  pumpkin:'🎃', tomato:'🍅', cucumber:'🥒', salad:'🥗',
-  seeds_pumpkin:'🌱', seeds_tomato:'🌱', seeds_cucumber:'🌱',
   candy:'🍬', snowball:'❄️'
 };
 const CROPS = {
   wheat:  {name:'Пшеница', seed:'seeds_wheat',  days:3, out:['wheat',4],  emoji:'🌾'},
-  carrot: {name:'Морковь', seed:'seeds_carrot', days:2, out:['carrot',3], emoji:'🥕'},
-  pumpkin: {name:'Тыква', seed:'seeds_pumpkin', days:4, out:['pumpkin',2], emoji:'🎃'},
-  tomato: {name:'Помидор', seed:'seeds_tomato', days:2, out:['tomato',3], emoji:'🍅'},
-  cucumber: {name:'Огурец', seed:'seeds_cucumber', days:2, out:['cucumber',3], emoji:'🥒'}
+  carrot: {name:'Морковь', seed:'seeds_carrot', days:2, out:['carrot',3], emoji:'🥕'}
 };
-const FOOD = {bread:45, fish:28, carrot:18, apple:12, berries:10, salad:65};
+const FOOD = {bread:45, fish:28, carrot:18, apple:12, berries:10};
 const PRICES = {
   wheat:{sell:5}, carrot:{sell:6}, fish:{sell:10}, berries:{sell:3},
   herb:{sell:4}, apple:{sell:4}, bread:{sell:18}, wood:{sell:1}, stone:{sell:1},
-  pumpkin:{sell:15}, tomato:{sell:8}, cucumber:{sell:6}, salad:{sell:35},
   seeds_wheat:{buy:5}, seeds_carrot:{buy:8},
-  seeds_pumpkin:{buy:12}, seeds_tomato:{buy:7}, seeds_cucumber:{buy:6},
   candy:{sell:8}, snowball:{sell:3}
 };
 const RECIPES = [
@@ -238,13 +257,16 @@ const RECIPES = [
   {id:'oven',      name:'Печь',     emoji:'🔥', cost:{stone:12, wood:4}, desc:'Позволяет печь хлеб',   once:true},
   {id:'scarecrow', name:'Пугало',   emoji:'🎃', cost:{wood:6, wheat:2},  desc:'Защищает посевы от ворон', once:true},
   {id:'bread',     name:'Хлеб',     emoji:'🍞', cost:{wheat:3},          desc:'Сытость +45', once:false, need:'oven'},
-  {id:'salad',     name:'Салат',    emoji:'🥗', cost:{tomato:2, cucumber:1, herb:1}, desc:'Сытость +65', once:false},
   {id:'potion',    name:'Настойка', emoji:'🧪', cost:{herb:3, berries:2},desc:'Здоровье +30', once:false}
 ];
 const GOAL = 500;
-const SAVE_KEY = 'hutor_save_v1';
+const PLOTS_COUNT = 10;
+const PLOT_PRICE = 50;
+const FREE_PLOTS = 1;
+const LEADERBOARD_KEY = 'hutor_leaderboard_v1';
+const SOUND_KEY = 'hutor_sound_v2';
 
-/* ---------- Ивенты ---------- */
+/* ---------- Ивенты (только по реальной дате) ---------- */
 const EVENTS = [
   {
     id:'halloween',
@@ -252,7 +274,7 @@ const EVENTS = [
     start:{month:10, day:25},
     end:  {month:11, day:1},
     sellMultiplier:1.5,
-    desc:'Все цены продажи +50%, конфеты из собирательства',
+    desc:'Цены продажи +50%, конфеты из собирательства',
     cssClass:'halloween'
   },
   {
@@ -266,13 +288,9 @@ const EVENTS = [
   }
 ];
 
-// Тест: ?event=halloween или ?event=new_year
-const TEST_EVENT = new URLSearchParams(location.search).get('event');
 let ACTIVE_EVENT = null;
 
 function getActiveEvent(date = new Date()){
-  if (TEST_EVENT) return EVENTS.find(e => e.id === TEST_EVENT) || null;
-
   const m = date.getMonth() + 1;
   const d = date.getDate();
   const today = m * 100 + d;
@@ -283,7 +301,7 @@ function getActiveEvent(date = new Date()){
     if (s <= e){
       if (today >= s && today <= e) return ev;
     } else {
-      if (today >= s || today <= e) return ev; // переход через год
+      if (today >= s || today <= e) return ev;
     }
   }
   return null;
@@ -312,8 +330,12 @@ function refreshEventState(){
   const now = ACTIVE_EVENT ? ACTIVE_EVENT.id : null;
 
   if (prev !== now){
-    if (ACTIVE_EVENT) log('✨ Начался ' + ACTIVE_EVENT.name + '! ' + ACTIVE_EVENT.desc);
-    else if (prev) log('📅 Ивент завершился.');
+    if (ACTIVE_EVENT){
+      log('✨ Начался ' + ACTIVE_EVENT.name + '! ' + ACTIVE_EVENT.desc);
+      SFX.eventStart();
+    } else if (prev) {
+      log('📅 Ивент завершился.');
+    }
   }
   updateEventBanner();
 }
@@ -328,6 +350,260 @@ function updateEventBanner(){
   el.className = 'event-banner ' + (ACTIVE_EVENT.cssClass || '');
   el.textContent = ACTIVE_EVENT.name + ' · ' +
     ACTIVE_EVENT.desc + ' · осталось ' + getEventDaysLeft(ACTIVE_EVENT) + ' дн.';
+}
+
+/* ============================================================
+   АУДИО
+   ============================================================ */
+let audioCtx = null;
+let musicEl = null;
+let musicEnabled = true;
+let sfxEnabled = true;
+let musicVolume = 0.35;
+let sfxVolume = 0.80;
+
+function initAudioCtx(){
+  if (audioCtx) return;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  } catch(e){ console.warn('Web Audio API недоступен', e); }
+}
+
+function tone(freq, dur, type='sine', vol=0.15, delay=0){
+  if (!audioCtx || !sfxEnabled || sfxVolume <= 0) return;
+  const t0 = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  const v = vol * sfxVolume;
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.linearRampToValueAtTime(v, t0 + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.02);
+}
+
+function noise(dur, vol=0.15, filterFreq=2000){
+  if (!audioCtx || !sfxEnabled || sfxVolume <= 0) return;
+  const t0 = audioCtx.currentTime;
+  const len = Math.max(1, Math.floor(audioCtx.sampleRate * dur));
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  const src = audioCtx.createBufferSource();
+  src.buffer = buf;
+  const flt = audioCtx.createBiquadFilter();
+  flt.type = 'bandpass';
+  flt.frequency.value = filterFreq;
+  const gain = audioCtx.createGain();
+  const v = vol * sfxVolume;
+  gain.gain.setValueAtTime(v, t0);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  src.connect(flt).connect(gain).connect(audioCtx.destination);
+  src.start(t0);
+}
+
+const SFX = {
+  chop(){ noise(0.08, 0.22, 800); tone(120, 0.06, 'square', 0.1); },
+  mine(){ noise(0.1, 0.25, 1500); tone(80, 0.08, 'sawtooth', 0.1); },
+  forage(){ tone(880, 0.06, 'sine', 0.1); tone(1320, 0.06, 'sine', 0.08, 0.04); },
+  fish(){ tone(500, 0.1, 'sine', 0.1); tone(700, 0.12, 'sine', 0.1, 0.08); tone(900, 0.14, 'sine', 0.1, 0.16); },
+  harvest(){ [523, 659, 784].forEach((f,i) => tone(f, 0.12, 'sine', 0.12, i*0.05)); },
+  plant(){ tone(400, 0.08, 'triangle', 0.1); tone(600, 0.08, 'triangle', 0.08, 0.06); },
+  sell(){ tone(1200, 0.08, 'square', 0.1); tone(1600, 0.1, 'square', 0.1, 0.08); },
+  buy(){ tone(900, 0.06, 'square', 0.1); tone(700, 0.08, 'square', 0.1, 0.06); },
+  craft(){ [660, 880, 1100].forEach((f,i) => tone(f, 0.1, 'triangle', 0.1, i*0.05)); },
+  day(){ [523, 392, 330].forEach((f,i) => tone(f, 0.25, 'sine', 0.1, i*0.12)); },
+  eventStart(){ [523, 659, 784, 1046].forEach((f,i) => tone(f, 0.18, 'triangle', 0.12, i*0.1)); },
+  error(){ tone(200, 0.15, 'sawtooth', 0.12); },
+  click(){ tone(700, 0.03, 'square', 0.06); }
+};
+
+function initMusic(src){
+  musicEl = new Audio();
+  musicEl.src = src;
+  musicEl.loop = true;
+  musicEl.preload = 'auto';
+  musicEl.volume = musicVolume;
+  musicEl.addEventListener('error', () => {
+    console.warn('⚠️ Файл музыки не найден:', src, '— игра работает без фона.');
+    musicEl = null;
+  });
+}
+
+function applyMusicVolume(){
+  if (musicEl) musicEl.volume = musicEnabled ? musicVolume : 0;
+}
+
+function updateMusic(){
+  if (!musicEl) return;
+  const audible = musicEnabled && musicVolume > 0 && !document.hidden;
+  if (audible){
+    const p = musicEl.play();
+    if (p && p.catch) p.catch(() => {});
+  } else {
+    musicEl.pause();
+  }
+}
+document.addEventListener('visibilitychange', updateMusic);
+
+function saveSoundState(){
+  try {
+    localStorage.setItem(SOUND_KEY, JSON.stringify({
+      music: musicEnabled, sfx: sfxEnabled,
+      musicVol: musicVolume, sfxVol: sfxVolume
+    }));
+  } catch(e){}
+}
+
+function loadSoundState(){
+  try {
+    const raw = localStorage.getItem(SOUND_KEY);
+    if (!raw) return;
+    const d = JSON.parse(raw);
+    if (typeof d.music === 'boolean') musicEnabled = d.music;
+    if (typeof d.sfx === 'boolean') sfxEnabled = d.sfx;
+    if (typeof d.musicVol === 'number') musicVolume = Math.max(0, Math.min(1, d.musicVol));
+    if (typeof d.sfxVol === 'number') sfxVolume = Math.max(0, Math.min(1, d.sfxVol));
+  } catch(e){}
+}
+
+function updateSoundUI(){
+  const musicOn = musicEnabled && musicVolume > 0;
+  const sfxOn = sfxEnabled && sfxVolume > 0;
+
+  const mBtn = document.getElementById('music-toggle');
+  if (mBtn) mBtn.textContent = musicOn ? '🎵' : '🔇';
+  const sBtn = document.getElementById('sfx-toggle');
+  if (sBtn) sBtn.textContent = sfxOn ? '🔊' : '🔇';
+
+  const mVol = document.getElementById('music-vol');
+  if (mVol) mVol.value = Math.round(musicVolume * 100);
+  const sVol = document.getElementById('sfx-vol');
+  if (sVol) sVol.value = Math.round(sfxVolume * 100);
+
+  const mPct = document.getElementById('music-pct');
+  if (mPct) mPct.textContent = Math.round(musicVolume * 100) + '%';
+  const sPct = document.getElementById('sfx-pct');
+  if (sPct) sPct.textContent = Math.round(sfxVolume * 100) + '%';
+
+  const rowM = document.getElementById('row-music');
+  if (rowM) rowM.classList.toggle('muted', !musicOn);
+  const rowS = document.getElementById('row-sfx');
+  if (rowS) rowS.classList.toggle('muted', !sfxOn);
+}
+
+function toggleMusic(){
+  musicEnabled = !musicEnabled;
+  if (musicEnabled && musicVolume === 0) musicVolume = 0.35;
+  applyMusicVolume();
+  updateMusic();
+  saveSoundState();
+  updateSoundUI();
+  SFX.click();
+}
+
+function setMusicVolume(v){
+  musicVolume = Math.max(0, Math.min(1, Number(v) / 100));
+  if (musicVolume > 0 && !musicEnabled) musicEnabled = true;
+  applyMusicVolume();
+  updateMusic();
+  saveSoundState();
+  updateSoundUI();
+}
+
+function toggleSfx(){
+  sfxEnabled = !sfxEnabled;
+  if (sfxEnabled && sfxVolume === 0) sfxVolume = 0.8;
+  saveSoundState();
+  updateSoundUI();
+  if (sfxEnabled) SFX.click();
+}
+
+function setSfxVolume(v){
+  sfxVolume = Math.max(0, Math.min(1, Number(v) / 100));
+  if (sfxVolume > 0 && !sfxEnabled) sfxEnabled = true;
+  saveSoundState();
+  updateSoundUI();
+}
+
+function openSettings(){
+  updateSoundUI();
+  document.getElementById('settings-overlay').classList.remove('hidden');
+  SFX.click();
+}
+function closeSettings(){
+  document.getElementById('settings-overlay').classList.add('hidden');
+  SFX.click();
+}
+function resetSoundSettings(){
+  musicEnabled = true;
+  sfxEnabled = true;
+  musicVolume = 0.35;
+  sfxVolume = 0.80;
+  applyMusicVolume();
+  updateMusic();
+  saveSoundState();
+  updateSoundUI();
+  SFX.click();
+}
+
+/* ---------- Сессия (для учёта времени) ---------- */
+let sessionStart = null;
+
+function startSession(){
+  if (sessionStart === null) sessionStart = Date.now();
+}
+function stopSession(){
+  if (sessionStart !== null && S && S.stats){
+    S.stats.playTimeMs = (S.stats.playTimeMs || 0) + (Date.now() - sessionStart);
+    sessionStart = null;
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopSession();
+  else startSession();
+});
+window.addEventListener('pagehide', stopSession);
+
+/* ---------- Лидерборд (постоянный, в localStorage) ---------- */
+let LEADERBOARD = [];
+
+function loadLeaderboard(){
+  try {
+    const raw = localStorage.getItem(LEADERBOARD_KEY);
+    const d = raw ? JSON.parse(raw) : [];
+    LEADERBOARD = Array.isArray(d) ? d : [];
+  } catch(e){ LEADERBOARD = []; }
+}
+function saveLeaderboard(){
+  try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(LEADERBOARD)); } catch(e){}
+}
+function addLeaderboardEntry(){
+  const liveTime = S.stats.playTimeMs + (sessionStart !== null ? Date.now() - sessionStart : 0);
+  const entry = {
+    gold: S.gold,
+    days: S.day,
+    won: !!S.won,
+    date: Date.now(),
+    playTimeMs: liveTime,
+    crops: S.stats.cropsHarvested || 0
+  };
+  LEADERBOARD.push(entry);
+  LEADERBOARD.sort((a, b) => (b.gold - a.gold) || (b.days - a.days));
+  LEADERBOARD = LEADERBOARD.slice(0, 10);
+  saveLeaderboard();
+}
+function fmtTime(ms){
+  const s = Math.floor((ms || 0) / 1000);
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const sec = s % 60;
+  if (h > 0) return h + ' ч ' + m + ' мин';
+  if (m > 0) return m + ' мин ' + sec + ' с';
+  return sec + ' с';
 }
 
 /* ---------- Состояние ---------- */
@@ -347,47 +623,25 @@ function newGame(){
   S = {
     day:1, energy:12, maxEnergy:12, hp:100, maxHp:100, hunger:100, gold:20,
     inv:{wood:0, stone:0, wheat:0, carrot:0, fish:0, berries:0, herb:0,
-         bread:0, seeds_wheat:2, seeds_carrot:1, apple:0,
-         seeds_pumpkin:1, seeds_tomato:1, seeds_cucumber:1, pumpkin:0, tomato:0, cucumber:0, salad:0,
-         candy:0, snowball:0},
+         bread:0, seeds_wheat:0, seeds_carrot:0, apple:0, candy:0, snowball:0},
     tools:{axe:false, pick:false, rod:false, oven:false, scarecrow:false},
-    plots:Array.from({length:6}, () => ({crop:null, days:0})),
-    prices:{}, over:false, won:false
+    plots:Array.from({length: PLOTS_COUNT}, (_, i) => ({
+      crop:null, days:0, locked: i >= FREE_PLOTS
+    })),
+    prices:{}, over:false, won:false,
+    stats:{
+      wood:0, stone:0, fish:0, berries:0, herb:0, wheat:0, carrot:0,
+      apple:0, candy:0, snowball:0,
+      goldEarned:0, goldSpent:0, cropsHarvested:0, playTimeMs:0
+    }
   };
   rollPrices();
-  resetTabs();
-  document.getElementById('overlay').classList.add('hidden');
   document.getElementById('log').innerHTML = '';
+  document.getElementById('overlay').classList.add('hidden');
   refreshEventState();
-  log('🌅 День 1. Хутор ждёт хозяина. Посадите семена и раздобудьте ресурсы.');
+  log('🌅 День 1. Грядка №1 — ваша. Остальные 9 нужно купить (по ' + PLOT_PRICE + ' 💰). Семян нет — заработайте.');
+  startSession();
   render();
-}
-
-function resetTabs(){
-  document.querySelectorAll('.tabs button').forEach((b, i) => b.classList.toggle('active', i === 0));
-  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i === 0));
-}
-
-/* ---------- Сохранение ---------- */
-function save(){
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch(e){}
-}
-function load(){
-  try {
-    const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) return false;
-    const d = JSON.parse(raw);
-    if (!d || !d.plots || !d.inv || !d.tools) return false;
-    S = d;
-    if (!S.prices || !Object.keys(S.prices).length) rollPrices();
-    if (typeof S.won !== 'boolean') S.won = false;
-    if (typeof S.over !== 'boolean') S.over = false;
-    ['seeds_pumpkin','seeds_tomato','seeds_cucumber','pumpkin','tomato','cucumber','salad',
-     'candy','snowball'].forEach(k => {
-      if (S.inv[k] === undefined) S.inv[k] = 0;
-    });
-    return true;
-  } catch(e){ return false; }
 }
 
 /* ---------- Утилиты ---------- */
@@ -401,68 +655,72 @@ function log(msg){
   while (el.children.length > 40) el.lastChild.remove();
 }
 function isMerchant(){ return S.day % 3 === 0; }
-function buyPrice(k){ const p = S.prices[k]?.buy; return p ? (isMerchant() ? Math.ceil(p*0.75) : p) : null; }
+function buyPrice(k){ const p = S.prices[k].buy; return p ? (isMerchant() ? Math.ceil(p*0.75) : p) : null; }
 function sellPrice(k){
-  const p = S.prices[k]?.sell;
+  const p = S.prices[k].sell;
   if (!p) return null;
   const base = isMerchant() ? Math.floor(p * 1.3) : p;
   const mult = ACTIVE_EVENT ? ACTIVE_EVENT.sellMultiplier : 1;
   return Math.max(1, Math.floor(base * mult));
 }
-
 function addGold(n){
+  if (n > 0) S.stats.goldEarned += n;
   S.gold = Math.max(0, S.gold + n);
-  if (S.gold >= GOAL) checkWin();
 }
-
 function checkWin(){
-  if (S.gold >= GOAL && !S.won) {
-    S.won = true;
+  if (S.gold >= GOAL && !S.over) {
     S.over = true;
+    S.won = true;
+    stopSession();
+    addLeaderboardEntry();
+    SFX.eventStart();
     showOverlay('🏆 Хутор процветает!',
-      'Вы накопили ' + S.gold + ' золота за ' + S.day + ' дней. Амбар полон, торговец доволен, вороны облетают стороной.', true);
+      'Вы накопили ' + S.gold + ' золота за ' + S.day + ' дней. Амбар полон, торговец доволен, вороны облетают стороной.');
   }
 }
 
 /* ---------- Действия ---------- */
 function act(type){
   if (S.over) return;
-  if (S.energy < 1) { log('😴 Сил не осталось. Закончите день.'); render(); return; }
+  if (S.energy < 1) { log('😴 Сил не осталось. Закончите день.'); SFX.error(); render(); return; }
   let msg = '';
 
   if (type === 'chop') {
     const n = S.tools.axe ? 2 : 1;
-    S.inv.wood += n;
+    S.inv.wood += n; S.stats.wood += n;
     msg = '🪵 +' + n + ' древесины';
     const r = Math.random();
-    if (r < 0.15) { S.inv.apple++; msg += ' и 🍎 яблоко'; }
-    else if (r < 0.35) { S.inv.berries++; msg += ' и 🫐 горсть ягод'; }
+    if (r < 0.15) { S.inv.apple++; S.stats.apple++; msg += ' и 🍎 яблоко'; }
+    else if (r < 0.35) { S.inv.berries++; S.stats.berries++; msg += ' и 🫐 горсть ягод'; }
+    SFX.chop();
   }
   if (type === 'mine') {
     const n = S.tools.pick ? 2 : 1;
-    S.inv.stone += n;
+    S.inv.stone += n; S.stats.stone += n;
     msg = '🪨 +' + n + ' камня';
-    if (Math.random() < 0.12) { S.inv.herb++; msg += ' и 🌿 травы'; }
+    if (Math.random() < 0.12) { S.inv.herb++; S.stats.herb++; msg += ' и 🌿 травы'; }
+    SFX.mine();
   }
   if (type === 'forage') {
     const r = Math.random();
-    if (r < 0.35)      { S.inv.berries += 1; msg = '🫐 +1 ягода'; }
-    else if (r < 0.80) { S.inv.herb += 1;    msg = '🌿 +1 трава'; }
+    if (r < 0.45)      { S.inv.berries += 2; S.stats.berries += 2; msg = '🫐 +2 ягод'; }
+    else if (r < 0.80) { S.inv.herb += 1;    S.stats.herb += 1;    msg = '🌿 +1 травы'; }
     else               { S.inv.seeds_wheat++; msg = '🌱 Нашлись семена пшеницы (+1)'; }
+    SFX.forage();
   }
   if (type === 'fish') {
     const chance = S.tools.rod ? 0.78 : 0.45;
-    if (Math.random() < chance) { S.inv.fish++; msg = '🐟 +1 рыба'; }
-    else msg = '💧 Поплавок дёрнулся, но рыба ушла...';
+    if (Math.random() < chance) { S.inv.fish++; S.stats.fish++; msg = '🐟 +1 рыба'; SFX.fish(); }
+    else { msg = '💧 Поплавок дёрнулся, но рыба ушла...'; SFX.error(); }
   }
 
   // Ивентовые дропы
   if (type === 'forage' && ACTIVE_EVENT?.id === 'halloween' && Math.random() < 0.3){
-    S.inv.candy = (S.inv.candy || 0) + 1;
+    S.inv.candy++; S.stats.candy++;
     msg += ' и 🍬 конфета';
   }
   if ((type === 'chop' || type === 'mine') && ACTIVE_EVENT?.id === 'new_year' && Math.random() < 0.2){
-    S.inv.snowball = (S.inv.snowball || 0) + 1;
+    S.inv.snowball++; S.stats.snowball++;
     msg += ' и ❄️ снежок';
   }
 
@@ -475,25 +733,44 @@ function act(type){
 /* ---------- Ферма ---------- */
 function plant(i, crop){
   if (S.over) return;
+  const p = S.plots[i];
+  if (!p || p.locked) return;
   const c = CROPS[crop];
-  if ((S.inv[c.seed] || 0) < 1) { log('🌱 Нет семян ' + c.name.toLowerCase() + '.'); render(); return; }
+  if ((S.inv[c.seed] || 0) < 1) { log('🌱 Нет семян ' + c.name.toLowerCase() + '.'); SFX.error(); render(); return; }
   S.inv[c.seed]--;
-  S.plots[i] = {crop: crop, days: 0};
+  S.plots[i] = {crop: crop, days: 0, locked:false};
+  SFX.plant();
   log('🌱 Посажено: ' + c.name);
   render();
 }
 
 function harvest(i){
   if (S.over) return;
+  if (S.energy < 1) { log('😴 Сил не осталось.'); SFX.error(); render(); return; }
   const p = S.plots[i];
-  if (!p.crop) return;
+  if (!p || p.locked || !p.crop) return;
   const c = CROPS[p.crop];
   if (p.days < c.days) return;
-  if (S.energy < 1) { log('😴 Сил не осталось.'); render(); return; }
   S.inv[c.out[0]] += c.out[1];
+  S.stats[c.out[0]] = (S.stats[c.out[0]] || 0) + c.out[1];
+  S.stats.cropsHarvested += c.out[1];
   S.energy--;
-  S.plots[i] = {crop: null, days: 0};
+  S.plots[i] = {crop: null, days: 0, locked:false};
+  SFX.harvest();
   log('🧺 Собрано: ' + NAMES[c.out[0]] + ' x' + c.out[1]);
+  render();
+}
+
+function buyPlot(i){
+  if (S.over) return;
+  const p = S.plots[i];
+  if (!p || !p.locked) return;
+  if (S.gold < PLOT_PRICE) { log('💰 Не хватает золота на грядку (' + PLOT_PRICE + ' 💰).'); SFX.error(); render(); return; }
+  S.gold -= PLOT_PRICE;
+  S.stats.goldSpent += PLOT_PRICE;
+  p.locked = false;
+  SFX.buy();
+  log('🌱 Грядка №' + (i+1) + ' расчищена! −' + PLOT_PRICE + ' 💰');
   render();
 }
 
@@ -502,313 +779,7 @@ function craft(id){
   if (S.over) return;
   const r = RECIPES.find(x => x.id === id);
   if (!r) return;
-  if (r.need && !S.tools[r.need]) { log('🔥 Сначала нужно построить печь.'); render(); return; }
+  if (r.need && !S.tools[r.need]) { log('🔥 Сначала нужно построить печь.'); SFX.error(); render(); return; }
   if (r.once && S.tools[r.id]) return;
-  for (const k in r.cost) if ((S.inv[k] || 0) < r.cost[k]) { log('📦 Не хватает ресурсов.'); render(); return; }
-  for (const k in r.cost) S.inv[k] -= r.cost[k];
-
-  if (r.once) S.tools[r.id] = true;
-  if (id === 'bread')  S.inv.bread++;
-  if (id === 'salad')  S.inv.salad++;
-  if (id === 'potion') { S.hp = Math.min(S.maxHp, S.hp + 30); log('🧪 Здоровье +30'); }
-
-  log('✨ Создано: ' + r.name);
-  render();
-}
-
-/* ---------- Торговля ---------- */
-function buy(k){
-  if (S.over) return;
-  const p = buyPrice(k);
-  if (p == null) return;
-  if (S.gold < p) { log('💰 Не хватает золота.'); render(); return; }
-  addGold(-p);
-  S.inv[k] = (S.inv[k] || 0) + 1;
-  log('🛒 Куплено: ' + NAMES[k] + ' за ' + p + ' 💰');
-  render();
-}
-
-function sell(k, amount){
-  if (S.over) return;
-  const p = sellPrice(k);
-  if (p == null) return;
-  const have = S.inv[k] || 0;
-  if (have < 1) return;
-  const n = Math.min(amount || 1, have);
-  S.inv[k] -= n;
-  addGold(p * n);
-  log('💰 Продано: ' + NAMES[k] + ' ×' + n + ' за ' + (p * n) + ' золота');
-  render();
-}
-
-function sellAll(){
-  if (S.over) return;
-  let total = 0, count = 0;
-  for (const k in S.inv) {
-    const p = sellPrice(k);
-    if (p == null) continue;
-    const n = S.inv[k] || 0;
-    if (n < 1) continue;
-    S.inv[k] = 0;
-    total += p * n;
-    count += n;
-  }
-  if (!count) { log('📦 Нечего продавать.'); render(); return; }
-  addGold(total);
-  log('💰 Продано ' + count + ' ед. товара за ' + total + ' золота');
-  render();
-}
-
-/* ---------- Еда ---------- */
-function eat(k){
-  if (S.over) return;
-  if (!FOOD[k] || (S.inv[k] || 0) < 1) return;
-  S.inv[k]--;
-  S.hunger = Math.min(100, S.hunger + FOOD[k]);
-  log('🍽️ Съедено: ' + NAMES[k] + ' (+' + FOOD[k] + ' сытости)');
-  render();
-}
-
-/* ---------- Конец дня ---------- */
-function endDay(){
-  if (S.over) return;
-
-  for (const p of S.plots) if (p.crop) p.days++;
-
-  if (!S.tools.scarecrow && Math.random() < 0.25) {
-    const growing = S.plots.filter(p => p.crop && p.days < CROPS[p.crop].days);
-    if (growing.length) {
-      const t = growing[Math.floor(Math.random() * growing.length)];
-      t.crop = null; t.days = 0;
-      log('🐦 Вороны налетели и склевали посевы на одной грядке!');
-    }
-  }
-
-  S.day++;
-  S.hunger -= 10 + Math.floor(S.day / 5) * 2;
-
-  if (S.hunger <= 0) {
-    S.hunger = 0;
-    S.hp -= 15;
-    log('😖 Голод изнуряет вас... -15 здоровья');
-  }
-  if (S.hp <= 0) {
-    S.hp = 0;
-    S.over = true;
-    showOverlay('💀 Хутор опустел',
-      'Вы не пережили эту зиму. Продержались ' + S.day + ' дней и накопили ' + S.gold + ' золота.', false);
-    render();
-    return;
-  }
-
-  S.energy = S.maxEnergy;
-  rollPrices();
-
-  if (isMerchant()) log('🛒 Торговец прибыл! Сегодня скупает дорого, продаёт дёшево.');
-  else log('🌄 День ' + S.day + '. Новые силы и новые цены.');
-
-  render();
-}
-
-/* ---------- Отрисовка ---------- */
-function render(){
-  refreshEventState();
-
-  $('#ui-day').textContent = S.day;
-  $('#ui-energy').textContent = S.energy + '/' + S.maxEnergy;
-  $('#ui-hp').textContent = S.hp;
-  $('#ui-hunger').textContent = S.hunger;
-  $('#ui-gold').textContent = S.gold;
-  $('#bar-energy').style.width = (S.energy / S.maxEnergy * 100) + '%';
-  $('#bar-hp').style.width = (S.hp / S.maxHp * 100) + '%';
-  $('#bar-hunger').style.width = S.hunger + '%';
-
-  if (S.won) {
-    $('#ui-goal').textContent = '🏆 Цель достигнута (' + S.gold + ' 💰) — играйте дальше сколько хотите';
-  } else {
-    $('#ui-goal').textContent = 'Цель: ' + GOAL + ' 💰 · осталось ' + Math.max(0, GOAL - S.gold) + ' 💰';
-  }
-
-  renderFarm(); renderCraft(); renderShop(); renderInv();
-  save();
-}
-
-function renderFarm(){
-  $('#farm').innerHTML = S.plots.map((p, i) => {
-    if (!p.crop) {
-      let seedButtons = '';
-      for (const key in CROPS) {
-        const c = CROPS[key];
-        seedButtons += `<button class="seed-btn" onclick="plant(${i},'${key}')" ${((S.inv[c.seed]||0) < 1 ? 'disabled' : '')}>${c.emoji} ${S.inv[c.seed]||0}</button>`;
-      }
-      return `<div class="plot">
-        <div class="plot-emoji">🟫</div>
-        <div class="seed-grid">${seedButtons}</div>
-      </div>`;
-    }
-    const c = CROPS[p.crop];
-    if (p.days >= c.days) {
-      return '<div class="plot ready">' +
-        '<div class="plot-emoji">' + c.emoji + '</div>' +
-        '<div class="plot-info">Созрело!</div>' +
-        '<button onclick="harvest(' + i + ')" ' + (S.energy < 1 ? 'disabled' : '') + '>Собрать ⚡1</button>' +
-      '</div>';
-    }
-    const stages = ['🌱', '🌿', '🌾'];
-    const st = stages[Math.min(stages.length - 1, Math.floor(p.days / c.days * stages.length))];
-    return '<div class="plot">' +
-      '<div class="plot-emoji">' + st + '</div>' +
-      '<div class="plot-info">' + c.name + '<br>' + (c.days - p.days) + ' дн.</div>' +
-    '</div>';
-  }).join('');
-}
-
-function renderCraft(){
-  $('#craft').innerHTML = RECIPES.map(r => {
-    const owned  = r.once && S.tools[r.id];
-    const locked = r.need && !S.tools[r.need];
-    let lack = false;
-    for (const k in r.cost) if ((S.inv[k] || 0) < r.cost[k]) lack = true;
-    const can = !owned && !locked && !lack;
-
-    let costStr = Object.keys(r.cost).map(k => EMO[k] + r.cost[k]).join(' ');
-    if (locked) costStr = '🔒 нужна печь';
-
-    return '<div class="recipe' + (owned ? ' owned' : '') + '">' +
-      '<div class="r-top"><span class="r-emoji">' + r.emoji + '</span><b>' + r.name + '</b></div>' +
-      '<div class="r-desc">' + r.desc + '</div>' +
-      '<div class="r-cost' + ((lack && !owned && !locked) ? ' lack' : '') + '">' + (owned ? '✔ Готово' : costStr) + '</div>' +
-      (owned ? '' : '<button onclick="craft(\'' + r.id + '\')" ' + (can ? '' : 'disabled') + '>Создать</button>') +
-    '</div>';
-  }).join('');
-}
-
-function renderShop(){
-  const m = isMerchant();
-  const buyKeys = Object.keys(PRICES).filter(k => S.prices[k] && S.prices[k].buy);
-  const sellKeys = Object.keys(PRICES).filter(k => S.prices[k] && S.prices[k].sell && (S.inv[k] || 0) > 0);
-
-  let html = '<div class="shop-note ' + (m ? 'hot' : '') + '">' +
-    (m ? '🛒 Торговец в деревне — скупает на 30% дороже, продаёт на 25% дешевле!'
-       : '🛒 Торговец проездом. Следующий визит через ' + ((3 - S.day % 3) % 3 || 3) + ' дн.') +
-    (ACTIVE_EVENT ? '<br><small>✨ ' + ACTIVE_EVENT.name + ': продажа ×' + ACTIVE_EVENT.sellMultiplier + '</small>' : '') +
-    '</div>';
-
-  html += '<h4>Купить семена</h4>';
-  for (const k of buyKeys) {
-    const p = buyPrice(k);
-    html += '<div class="shop-row"><span>' + EMO[k] + ' ' + NAMES[k] + '</span>' +
-      '<span class="price">' + p + ' 💰</span>' +
-      '<button onclick="buy(\'' + k + '\')" ' + (S.gold < p ? 'disabled' : '') + '>Купить</button></div>';
-  }
-
-  html += '<h4>Продать</h4>';
-  if (!sellKeys.length) html += '<div style="color:#9fb0a0;font-size:13px">Пока нечего продавать.</div>';
-  for (const k of sellKeys) {
-    const p = sellPrice(k);
-    html += '<div class="shop-row"><span>' + EMO[k] + ' ' + NAMES[k] + ' <small style="color:#9fb0a0">×' + S.inv[k] + '</small></span>' +
-      '<span class="price">' + p + ' 💰</span>' +
-      '<button class="ghost" onclick="sell(\'' + k + '\')">Продать</button></div>';
-  }
-  if (sellKeys.length) html += '<button class="gold sell-all" onclick="sellAll()">💰 Продать всё</button>';
-
-  $('#shop').innerHTML = html;
-}
-
-function renderInv(){
-  const keys = Object.keys(S.inv).filter(k => (S.inv[k] || 0) > 0);
-  if (!keys.length) {
-    $('#inv').innerHTML = '<div style="color:#9fb0a0;font-size:13px">Сумка пуста.</div>';
-    return;
-  }
-  $('#inv').innerHTML = keys.map(k => {
-    const edible = FOOD[k] ? '<button onclick="eat(\'' + k + '\')">Съесть +' + FOOD[k] + '</button>' : '';
-    const sp = sellPrice(k);
-    const sellable = sp != null ? '<button class="ghost" onclick="sell(\'' + k + '\')">Продать ' + sp + ' 💰</button>' : '';
-    return '<div class="item">' + EMO[k] + ' ' + NAMES[k] + ' <b>×' + S.inv[k] + '</b> ' + edible + sellable + '</div>';
-  }).join('');
-}
-
-/* ---------- Оверлей ---------- */
-function showOverlay(title, text, allowContinue){
-  $('#ov-title').textContent = title;
-  $('#ov-text').textContent = text;
-  $('#ov-continue').classList.toggle('hide', !allowContinue);
-  $('#overlay').classList.remove('hidden');
-}
-function continueGame(){
-  S.over = false;
-  $('#overlay').classList.add('hidden');
-  log('🌻 Вы решили остаться на хуторе. Игра продолжается!');
-  render();
-}
-function restart(){
-  try { localStorage.removeItem(SAVE_KEY); } catch(e){}
-  newGame();
-}
-
-/* ---------- Табы ---------- */
-document.querySelectorAll('.tabs button').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
-    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-    btn.classList.add('active');
-    $('#p-' + btn.dataset.tab).classList.add('active');
-  });
-});
-
-/* ---------- PWA ---------- */
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(()=>{});
-  });
-}
-let deferredPrompt = null;
-window.addEventListener('beforeinstallprompt', (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  const btn = document.getElementById('pwa-install');
-  if (btn) btn.style.display = 'block';
-});
-function installPWA(){
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  deferredPrompt.userChoice.finally(() => {
-    deferredPrompt = null;
-    document.getElementById('pwa-install').style.display = 'none';
-  });
-}
-window.addEventListener('appinstalled', () => {
-  document.getElementById('pwa-install').style.display = 'none';
-});
-
-function closeSplash() {
-  const splash = document.getElementById('splash-screen');
-  splash.classList.add('hide');
-  setTimeout(() => { splash.style.display = 'none'; }, 500);
-}
-
-/* ---------- Старт ---------- */
-if (load()) {
-  refreshEventState();
-  log('💾 Сохранение загружено. День ' + S.day + '.');
-  if (S.over) {
-    if (S.won) showOverlay('🏆 Хутор процветает!', 'Вы уже добились цели. Можно продолжить.', true);
-    else showOverlay('💀 Хутор опустел', 'В прошлый раз вы не выжили. Начните заново.', false);
-  }
-  render();
-} else {
-  newGame();
-}
-
-// Автопереключение ивента, если игрок оставил вкладку открытой
-setInterval(() => {
-  if (!S) return;
-  const before = ACTIVE_EVENT ? ACTIVE_EVENT.id : null;
-  refreshEventState();
-  const after = ACTIVE_EVENT ? ACTIVE_EVENT.id : null;
-  if (before !== after) render();
-}, 60_000);
-</script>
-</body>
-      </html>
+  for (const k in r.cost) if ((S.inv[k] || 0) < r.cost[k]) { log('📦 Не хватает ресурсов.'); SFX.error(); render(); return; }
+  for (const k in r.c
