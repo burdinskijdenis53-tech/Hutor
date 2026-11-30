@@ -203,7 +203,10 @@
   <div class="modal">
     <h2 id="ov-title"></h2>
     <p id="ov-text"></p>
-    <button onclick="restart()">Начать заново</button>
+    <div style="display:flex;gap:8px">
+      <button id="ov-continue" class="gold" style="flex:1;display:none" onclick="continueGame()">Продолжить</button>
+      <button id="ov-restart" style="flex:1" onclick="restart()">Начать заново</button>
+    </div>
   </div>
 </div>
 
@@ -308,7 +311,7 @@ const EVENTS = [
   {
     id:'new_year', name:'🎄 Новый год',
     start:{month:12, day:25}, end:{month:1, day:11},
-    sellMultiplier:1.3, desc:'Продажа +30%, снежки из леса и карьера',
+    sellMultiplier:1.3, desc:'Продажа +30%, снежки из леса',
     cssClass:''
   }
 ];
@@ -522,8 +525,10 @@ function loadLeaderboard(){
 }
 function saveLeaderboard(){ try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(LEADERBOARD)); } catch(e){} }
 function addLeaderboardEntry(){
+  if (S.entrySaved) return;
+  S.entrySaved = true;
   const liveTime = S.stats.playTimeMs + (sessionStart !== null ? Date.now() - sessionStart : 0);
-  const entry = { gold: S.gold, days: S.day, won: !!S.won, date: Date.now(), playTimeMs: liveTime, crops: S.stats.cropsHarvested || 0 };
+  const entry = { gold: S.gold, days: S.day, won: !!S.demoPassed, date: Date.now(), playTimeMs: liveTime, crops: S.stats.cropsHarvested || 0 };
   LEADERBOARD.push(entry);
   LEADERBOARD.sort((a, b) => (b.gold - a.gold) || (b.days - a.days));
   LEADERBOARD = LEADERBOARD.slice(0, 10);
@@ -571,6 +576,7 @@ function newGame(){
       crop:null, days:0, locked: i >= FREE_PLOTS
     })),
     prices:{}, over:false, won:false,
+    demoPassed:false, entrySaved:false,
     stats:{
       wood:0, stone:0, fish:0, berries:0, herb:0, wheat:0, carrot:0,
       pumpkin:0, tomato:0, cucumber:0,
@@ -583,7 +589,7 @@ function newGame(){
   document.getElementById('log').innerHTML = '';
   document.getElementById('overlay').classList.add('hidden');
   refreshEventState();
-  log('🌅 День 1. Грядка №1 — ваша. Остальные 9 нужно купить (по ' + PLOT_PRICE + ' 💰). Семян нет — заработайте.');
+  log('🌅 День 1. Грядка №1 — ваша (её вороны не трогают). Остальные 9 нужно купить (по ' + PLOT_PRICE + ' 💰). Семян нет — заработайте.');
   startSession();
   render();
 }
@@ -612,15 +618,15 @@ function addGold(n){
   if (n > 0) S.stats.goldEarned += n;
   S.gold = Math.max(0, S.gold + n);
 }
-function checkWin(){
-  if (S.gold >= GOAL && !S.over) {
-    S.over = true;
+function checkDemo(){
+  if (S.gold >= GOAL && !S.demoPassed) {
+    S.demoPassed = true;
     S.won = true;
-    stopSession();
     addLeaderboardEntry();
     SFX.eventStart();
-    showOverlay('🏆 Хутор процветает!',
-      'Вы накопили ' + S.gold + ' золота за ' + S.day + ' дней. Амбар полон, торговец доволен, вороны облетают стороной.');
+    showOverlay('🏁 Вы прошли Demo!',
+      'Вы накопили ' + S.gold + ' золота за ' + S.day + ' дней. С этого момента золото можно тратить только на семена пшеницы. Игра продолжается — посмотрим, как далеко вы зайдёте!',
+      {showContinue: true});
   }
 }
 
@@ -719,6 +725,7 @@ function harvest(i){
 
 function buyPlot(i){
   if (S.over) return;
+  if (S.demoPassed) { log('🏁 После прохождения Demo землю купить нельзя — золото только на семена пшеницы.'); SFX.error(); render(); return; }
   const p = S.plots[i];
   if (!p || !p.locked) return;
   if (S.gold < PLOT_PRICE) { log('💰 Не хватает золота на грядку.'); SFX.error(); render(); return; }
@@ -756,6 +763,9 @@ function craft(id){
 /* ---------- Торговля ---------- */
 function buy(k){
   if (S.over) return;
+  if (S.demoPassed && k !== 'seeds_wheat'){
+    log('🏁 После Demo золото можно тратить только на семена пшеницы.'); SFX.error(); render(); return;
+  }
   const p = buyPrice(k);
   if (p == null) return;
   if (S.gold < p) { log('💰 Не хватает золота.'); SFX.error(); render(); return; }
@@ -775,7 +785,7 @@ function sell(k){
   addGold(p);
   SFX.sell();
   log('💰 Продано: ' + NAMES[k] + ' за ' + p + ' золота');
-  checkWin();
+  checkDemo();
   render();
 }
 
@@ -796,8 +806,9 @@ function endDay(){
 
   for (const p of S.plots) if (p.crop && !p.locked) p.days++;
 
+  // Вороны не трогают грядку №1
   if (!S.tools.scarecrow && Math.random() < 0.25) {
-    const growing = S.plots.filter(p => p.crop && !p.locked && p.days < CROPS[p.crop].days);
+    const growing = S.plots.filter((p, idx) => idx !== 0 && p.crop && !p.locked && p.days < CROPS[p.crop].days);
     if (growing.length) {
       const t = growing[Math.floor(Math.random() * growing.length)];
       t.crop = null; t.days = 0;
@@ -850,10 +861,17 @@ function render(){
 
   const openPlots = S.plots.filter(p => !p.locked).length;
   const lockedPlots = PLOTS_COUNT - openPlots;
-  $('#ui-goal').textContent = S.over ? '' :
-    '🎯 Цель: ' + GOAL + ' 💰 (осталось ' + Math.max(0, GOAL - S.gold) + ') · ' +
-    '🌱 грядок: ' + openPlots + '/' + PLOTS_COUNT +
-    (lockedPlots ? ' · новые по ' + PLOT_PRICE + ' 💰' : '');
+
+  if (S.demoPassed) {
+    $('#ui-goal').textContent =
+      '🏁 Demo пройдено! Продолжайте играть · 💰 ' + S.gold +
+      ' · золото тратится только на семена пшеницы';
+  } else {
+    $('#ui-goal').textContent = S.over ? '' :
+      '🎯 Цель: ' + GOAL + ' 💰 (осталось ' + Math.max(0, GOAL - S.gold) + ') · ' +
+      '🌱 грядок: ' + openPlots + '/' + PLOTS_COUNT +
+      (lockedPlots ? ' · новые по ' + PLOT_PRICE + ' 💰' : '');
+  }
 
   const caveBtn = document.getElementById('cave-btn');
   if (caveBtn) {
@@ -871,7 +889,7 @@ function renderFarm(){
       return '<div class="plot locked">' +
         '<div class="plot-emoji">🔒</div>' +
         '<div class="plot-info">Грядка №' + (i+1) + '</div>' +
-        '<button class="gold" onclick="buyPlot(' + i + ')" ' + (S.gold < PLOT_PRICE ? 'disabled' : '') + '>' + PLOT_PRICE + ' 💰</button>' +
+        '<button class="gold" onclick="buyPlot(' + i + ')" ' + ((S.gold < PLOT_PRICE || S.demoPassed) ? 'disabled' : '') + '>' + PLOT_PRICE + ' 💰</button>' +
       '</div>';
     }
     if (!p.crop) {
@@ -924,7 +942,9 @@ function renderCraft(){
 
 function renderShop(){
   const m = isMerchant();
-  const buyKeys = Object.keys(PRICES).filter(k => S.prices[k].buy);
+  // После Demo покупать можно только семена пшеницы
+  let buyKeys = Object.keys(PRICES).filter(k => S.prices[k].buy);
+  if (S.demoPassed) buyKeys = ['seeds_wheat'];
   const sellKeys = Object.keys(PRICES).filter(k => S.prices[k].sell && (S.inv[k] || 0) > 0);
 
   let html = '<div class="shop-note ' + (m ? 'hot' : '') + '">' +
@@ -933,14 +953,22 @@ function renderShop(){
     (ACTIVE_EVENT ? '<br><small>✨ ' + ACTIVE_EVENT.name + ': продажа ×' + ACTIVE_EVENT.sellMultiplier + '</small>' : '') +
     '</div>';
 
+  if (S.demoPassed) {
+    html += '<div class="shop-note hot">🏁 Demo пройдено — золото теперь можно тратить только на семена пшеницы. Покупка земли недоступна.</div>';
+  }
+
   html += '<h4>🔓 Земля</h4>';
-  const lockedIdx = S.plots.map((p,i)=>({p,i})).filter(o=>o.p.locked).map(o=>o.i);
-  if (!lockedIdx.length) {
-    html += '<div style="color:#9fb0a0;font-size:13px">Все грядки уже расчищены.</div>';
+  if (S.demoPassed) {
+    html += '<div style="color:#9fb0a0;font-size:13px">После прохождения Demo покупка земли недоступна.</div>';
   } else {
-    html += '<div class="shop-row"><span>🌱 Новая грядка (№' + (lockedIdx[0]+1) + ')</span>' +
-      '<span class="price">' + PLOT_PRICE + ' 💰</span>' +
-      '<button class="gold" onclick="buyPlot(' + lockedIdx[0] + ')" ' + (S.gold < PLOT_PRICE ? 'disabled' : '') + '>Купить</button></div>';
+    const lockedIdx = S.plots.map((p,i)=>({p,i})).filter(o=>o.p.locked).map(o=>o.i);
+    if (!lockedIdx.length) {
+      html += '<div style="color:#9fb0a0;font-size:13px">Все грядки уже расчищены.</div>';
+    } else {
+      html += '<div class="shop-row"><span>🌱 Новая грядка (№' + (lockedIdx[0]+1) + ')</span>' +
+        '<span class="price">' + PLOT_PRICE + ' 💰</span>' +
+        '<button class="gold" onclick="buyPlot(' + lockedIdx[0] + ')" ' + (S.gold < PLOT_PRICE ? 'disabled' : '') + '>Купить</button></div>';
+    }
   }
 
   html += '<h4>Купить</h4>';
@@ -981,7 +1009,7 @@ function renderStats(){
   const lbEl = document.getElementById('leaderboard');
   if (lbEl){
     if (!LEADERBOARD.length){
-      lbEl.innerHTML = '<div style="color:#9fb0a0;font-size:13px">Пока пусто. Заверши партию (победа или смерть) — результат появится здесь.</div>';
+      lbEl.innerHTML = '<div style="color:#9fb0a0;font-size:13px">Пока пусто. Пройди Demo (500 💰) или заверши партию — результат появится здесь.</div>';
     } else {
       let html = '<table class="lb-table"><thead><tr>' +
         '<th>#</th><th>💰</th><th>Дней</th><th>Урожай</th><th>Время</th><th>Дата</th><th>Итог</th>' +
@@ -1038,15 +1066,31 @@ function renderStats(){
     '<div>🛒 Потрачено золота: <b>' + (st.goldSpent || 0) + '</b></div>' +
     '<div>📅 Дней в этой партии: <b>' + S.day + '</b></div>' +
     '<div>⏱️ Время в игре: <b>' + fmtTime(liveTime) + '</b></div>' +
+    (S.demoPassed ? '<div>🏁 Demo: <b>пройдено</b></div>' : '') +
   '</div>';
   el.innerHTML = grid;
 }
 
 /* ---------- Оверлей ---------- */
-function showOverlay(title, text){
+function showOverlay(title, text, opts = {}){
   $('#ov-title').textContent = title;
   $('#ov-text').textContent = text;
+  const cont = document.getElementById('ov-continue');
+  const rest = document.getElementById('ov-restart');
+  if (opts.showContinue){
+    cont.style.display = 'block';
+    rest.style.flex = '0 0 auto';
+  } else {
+    cont.style.display = 'none';
+    rest.style.flex = '1';
+  }
   $('#overlay').classList.remove('hidden');
+}
+function continueGame(){
+  $('#overlay').classList.add('hidden');
+  SFX.click();
+  startSession();
+  render();
 }
 function restart(){
   if (S && !S.over && S.gold > 0){
