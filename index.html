@@ -8,6 +8,7 @@
   :root{
     --bg:#0e1510; --card:#1e2b21; --card2:#26362a; --line:#33463a;
     --text:#e6e8dd; --muted:#9fb0a0; --green:#8fbf6a; --gold:#e8c05a; --red:#d9534f;
+    --soil:#3a2a1a; --soil-dark:#2a1e12; --wood:#5a4620;
   }
   *{box-sizing:border-box}
   body{
@@ -19,6 +20,8 @@
   #app{max-width:940px;margin:0 auto}
   h4{margin:14px 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
   
+  .hide{display:none !important}
+
   .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:10px}
   .chip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center}
   .chip .lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
@@ -36,14 +39,93 @@
   .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
   .panel.active{display:block}
   
-  #farm{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
-  .plot{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;min-height:110px;display:flex;flex-direction:column;justify-content:center;gap:4px}
-  .plot.ready{border-color:var(--green);box-shadow:0 0 0 2px rgba(143,191,106,.25) inset}
-  .plot.locked{border-color:#5a4620;background:#2a2312;opacity:.95}
-  .plot-emoji{font-size:28px;line-height:1}
-  .plot-info{font-size:11px;color:var(--muted)}
-  .plot button{width:100%;padding:4px 2px;font-size:11px;margin-top:2px}
+  /* --- НОВЫЙ ДИЗАЙН ГРЯДОК --- */
+  #farm{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+  .plot{
+    background: var(--soil);
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 6px);
+    border: 2px solid var(--wood);
+    border-radius: 12px;
+    padding: 8px;
+    text-align: center;
+    min-height: 135px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    box-shadow: inset 0 2px 10px rgba(0,0,0,0.4);
+    transition: transform .2s, border-color .3s;
+  }
+  .plot.ready{
+    border-color: var(--green);
+    box-shadow: 0 0 12px rgba(143,191,106,.5), inset 0 2px 10px rgba(0,0,0,0.4);
+    animation: pulse-ready 1.5s infinite alternate;
+  }
+  @keyframes pulse-ready {
+    from { box-shadow: 0 0 8px rgba(143,191,106,.3), inset 0 2px 10px rgba(0,0,0,0.4); }
+    to { box-shadow: 0 0 20px rgba(143,191,106,.8), inset 0 2px 10px rgba(0,0,0,0.4); }
+  }
+  .plot.locked{
+    border-color: #444;
+    background: #1a1a1a;
+    opacity: .9;
+  }
+  .plot-emoji{
+    font-size: 34px;
+    line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.6));
+    margin-bottom: 2px;
+  }
+  .plot-info{
+    font-size: 11px;
+    color: #d4c4b0;
+    font-weight: 600;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+  }
+  .plot-progress{
+    width: 100%;
+    height: 6px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 4px 0;
+  }
+  .plot-progress i{
+    display: block;
+    height: 100%;
+    background: var(--green);
+    border-radius: 4px;
+    transition: width 0.3s;
+  }
+  .plot button{
+    width: 100%;
+    padding: 6px 2px;
+    font-size: 11px;
+    margin-top: 4px;
+  }
   
+  /* Кнопки семян на грядке */
+  .seed-btn {
+    background: var(--wood);
+    color: var(--text);
+    border: 1px solid #7a5a2a;
+    padding: 5px 4px;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    border-radius: 6px;
+    margin-top: 4px;
+  }
+  .seed-btn:hover:not(:disabled) {
+    background: #6a4a2a;
+    filter: brightness(1.2);
+  }
+  .seed-btn:disabled {
+    opacity: 0.4;
+  }
+
   button{
     background:var(--green);color:#12200f;border:none;border-radius:9px;
     padding:8px 10px;font-size:13px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit;
@@ -83,9 +165,10 @@
   
   #overlay{position:fixed;inset:0;background:rgba(5,10,7,.85);display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}
   #overlay.hidden{display:none}
-  .modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center;max-width:400px}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;text-align:center;max-width:400px; width: 100%;}
   .modal h2{margin:0 0 10px;font-size:20px}
   .modal p{color:var(--muted);margin:0 0 20px;line-height:1.5;font-size:14px}
+  .modal-btns{display:flex; flex-direction:column; gap:10px;}
   .goal{font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.4}
 
   .event-banner{
@@ -178,9 +261,10 @@
   <div class="panel" id="p-actions">
     <div class="actions">
       <div class="act"><div class="e">🪵</div><div class="n">Рубить лес</div><div class="c">1 энергия · древесина</div><button onclick="act('chop')">Идти</button></div>
-      <div class="act"><div class="e">🌿</div><div class="n">Собирательство</div><div class="c">1 энергия · ягоды, травы</div><button onclick="act('forage')">Идти</button></div>
+      <div class="act"><div class="e">🪨</div><div class="n">Карьер</div><div class="c">1 энергия · камень</div><button onclick="act('mine')">Идти</button></div>
+      <div class="act"><div class="e">🌿</div><div class="n">Собирательство</div><div class="c">1 энергия · ягоды, травы, семена</div><button onclick="act('forage')">Идти</button></div>
       <div class="act"><div class="e">🎣</div><div class="n">Рыбалка</div><div class="c">1 энергия · рыба</div><button onclick="act('fish')">Идти</button></div>
-      <div class="act"><div class="e">🕳️</div><div class="n">Пещера</div><div class="c">1 энергия · руда, камень</div><button id="cave-btn" onclick="act('cave')">Идти</button></div>
+      <div class="act"><div class="e">🕳️</div><div class="n">Пещера</div><div class="c">1 энергия · руда</div><button id="cave-btn" onclick="act('cave')">Идти</button></div>
     </div>
     <div style="margin-top:14px"><button class="gold" style="width:100%;padding:12px" onclick="endDay()">🌙 Закончить день</button></div>
   </div>
@@ -192,6 +276,9 @@
   <div class="panel" id="p-stats">
     <h4>🏆 Таблица лидеров</h4>
     <div id="leaderboard"></div>
+    <div style="margin-top:10px; margin-bottom:14px;">
+      <button class="ghost" style="width:100%; padding:8px; font-size:12px;" onclick="clearLeaderboard()">🗑️ Очистить рекорды</button>
+    </div>
     <h4>📊 Статистика этой партии</h4>
     <div id="stats-current"></div>
   </div>
@@ -203,9 +290,9 @@
   <div class="modal">
     <h2 id="ov-title"></h2>
     <p id="ov-text"></p>
-    <div style="display:flex;gap:8px">
-      <button id="ov-continue" class="gold" style="flex:1;display:none" onclick="continueGame()">Продолжить</button>
-      <button id="ov-restart" style="flex:1" onclick="restart()">Начать заново</button>
+    <div class="modal-btns">
+      <button id="ov-continue" class="gold hide" onclick="continueGame()">Продолжить игру</button>
+      <button onclick="restart()">Начать заново</button>
     </div>
   </div>
 </div>
@@ -248,18 +335,24 @@ const EMO = {
   wood:'🪵', stone:'🪨', wheat:'🌾', carrot:'🥕', fish:'🐟', berries:'🫐',
   herb:'🌿', bread:'🍞', seeds_wheat:'🌱', seeds_carrot:'🌰', apple:'🍎',
   pumpkin:'🎃', tomato:'🍅', cucumber:'🥒', salad:'🥗', pumpkin_pie:'🥧',
-  seeds_pumpkin:'🌱', seeds_tomato:'🌱', seeds_cucumber:'🌱',
+  
+  // Аватары для семян (чтобы отличать их в сумке и магазине)
+  seeds_tomato: '🌱🍅', 
+  seeds_cucumber: '🌱🥒',
+  seeds_pumpkin:'🌱', 
+  
   iron_ore:'🪨', gold_ore:'✨', iron_ingot:'🔩', gold_ingot:'🥇',
   candy:'🍬', snowball:'❄️'
 };
+
+// Оставляем только помидоры и огурцы для грядок
 const CROPS = {
-  wheat:  {name:'Пшеница', seed:'seeds_wheat',  days:3, out:['wheat',4],  emoji:'🌾'},
-  carrot: {name:'Морковь', seed:'seeds_carrot', days:2, out:['carrot',3], emoji:'🥕'},
-  pumpkin: {name:'Тыква', seed:'seeds_pumpkin', days:4, out:['pumpkin',2], emoji:'🎃'},
   tomato: {name:'Помидор', seed:'seeds_tomato', days:2, out:['tomato',3], emoji:'🍅'},
   cucumber: {name:'Огурец', seed:'seeds_cucumber', days:2, out:['cucumber',3], emoji:'🥒'}
 };
+
 const FOOD = {bread:45, fish:28, carrot:18, apple:12, berries:10, salad:50, pumpkin_pie:60};
+
 const PRICES = {
   wheat:{sell:5}, carrot:{sell:6}, fish:{sell:10}, berries:{sell:3},
   herb:{sell:4}, apple:{sell:4}, bread:{sell:18}, wood:{sell:1}, stone:{sell:1},
@@ -267,15 +360,16 @@ const PRICES = {
   iron_ore:{sell:15}, gold_ore:{sell:30},
   iron_ingot:{sell:45}, gold_ingot:{sell:90},
   pumpkin_pie:{sell:50}, salad:{sell:35},
-  seeds_wheat:{buy:5}, seeds_carrot:{buy:8},
-  seeds_pumpkin:{buy:12}, seeds_tomato:{buy:7}, seeds_cucumber:{buy:6},
+  // В магазине теперь только эти семена:
+  seeds_tomato:{buy:7}, seeds_cucumber:{buy:6},
   candy:{sell:8}, snowball:{sell:3}
 };
+
 const NEED_NAMES = {
   oven: 'печь', wooden_pick: 'деревянная кирка', axe: 'топор', rod: 'удочка'
 };
 const RECIPES = [
-  {id:'wooden_pick', name:'Деревянная кирка', emoji:'⛏️', cost:{wood:5}, desc:'Открывает пещеру', once:true},
+  {id:'wooden_pick', name:'Деревянная кирка', emoji:'⛏️', cost:{wood:3, stone:2}, desc:'Открывает пещеру', once:true},
   {id:'axe',       name:'Топор',    emoji:'🪓', cost:{wood:5, stone:3},  desc:'+1 древесины за рубку', once:true},
   {id:'rod',       name:'Удочка',   emoji:'🎣', cost:{wood:4, herb:2},   desc:'Гораздо лучше клюёт',   once:true},
   {id:'oven',      name:'Печь',     emoji:'🔥', cost:{stone:12, wood:4}, desc:'Плавит руду и печёт',   once:true},
@@ -311,7 +405,7 @@ const EVENTS = [
   {
     id:'new_year', name:'🎄 Новый год',
     start:{month:12, day:25}, end:{month:1, day:11},
-    sellMultiplier:1.3, desc:'Продажа +30%, снежки из леса',
+    sellMultiplier:1.3, desc:'Продажа +30%, снежки из леса и карьера',
     cssClass:''
   }
 ];
@@ -525,14 +619,20 @@ function loadLeaderboard(){
 }
 function saveLeaderboard(){ try { localStorage.setItem(LEADERBOARD_KEY, JSON.stringify(LEADERBOARD)); } catch(e){} }
 function addLeaderboardEntry(){
-  if (S.entrySaved) return;
-  S.entrySaved = true;
   const liveTime = S.stats.playTimeMs + (sessionStart !== null ? Date.now() - sessionStart : 0);
-  const entry = { gold: S.gold, days: S.day, won: !!S.demoPassed, date: Date.now(), playTimeMs: liveTime, crops: S.stats.cropsHarvested || 0 };
+  const entry = { gold: S.gold, days: S.day, won: !!S.won, date: Date.now(), playTimeMs: liveTime, crops: S.stats.cropsHarvested || 0 };
   LEADERBOARD.push(entry);
   LEADERBOARD.sort((a, b) => (b.gold - a.gold) || (b.days - a.days));
   LEADERBOARD = LEADERBOARD.slice(0, 10);
   saveLeaderboard();
+}
+function clearLeaderboard(){
+  if (confirm('Вы уверены, что хотите полностью удалить таблицу рекордов?')) {
+    LEADERBOARD = [];
+    saveLeaderboard();
+    renderStats();
+    SFX.click();
+  }
 }
 function fmtTime(ms){
   const s = Math.floor((ms || 0) / 1000);
@@ -562,8 +662,9 @@ function newGame(){
     day:1, energy:12, maxEnergy:12, hp:100, maxHp:100, hunger:100, gold:20,
     inv:{
       wood:0, stone:0, wheat:0, carrot:0, fish:0, berries:0, herb:0,
-      bread:0, seeds_wheat:0, seeds_carrot:0, apple:0,
-      seeds_pumpkin:0, seeds_tomato:0, seeds_cucumber:0,
+      bread:0, apple:0,
+      // Даем немного стартовых семян (только помидоры и огурцы)
+      seeds_tomato:2, seeds_cucumber:2,
       pumpkin:0, tomato:0, cucumber:0, salad:0, pumpkin_pie:0,
       iron_ore:0, gold_ore:0, iron_ingot:0, gold_ingot:0,
       candy:0, snowball:0
@@ -576,7 +677,6 @@ function newGame(){
       crop:null, days:0, locked: i >= FREE_PLOTS
     })),
     prices:{}, over:false, won:false,
-    demoPassed:false, entrySaved:false,
     stats:{
       wood:0, stone:0, fish:0, berries:0, herb:0, wheat:0, carrot:0,
       pumpkin:0, tomato:0, cucumber:0,
@@ -589,7 +689,7 @@ function newGame(){
   document.getElementById('log').innerHTML = '';
   document.getElementById('overlay').classList.add('hidden');
   refreshEventState();
-  log('🌅 День 1. Грядка №1 — ваша (её вороны не трогают). Остальные 9 нужно купить (по ' + PLOT_PRICE + ' 💰). Семян нет — заработайте.');
+  log('🌅 День 1. Грядка №1 — ваша. Остальные 9 нужно купить. Семян много не бывает — заработайте на новые!');
   startSession();
   render();
 }
@@ -618,15 +718,15 @@ function addGold(n){
   if (n > 0) S.stats.goldEarned += n;
   S.gold = Math.max(0, S.gold + n);
 }
-function checkDemo(){
-  if (S.gold >= GOAL && !S.demoPassed) {
-    S.demoPassed = true;
+function checkWin(){
+  if (S.gold >= GOAL && !S.over && !S.won) {
+    S.over = true;
     S.won = true;
+    stopSession();
     addLeaderboardEntry();
     SFX.eventStart();
-    showOverlay('🏁 Вы прошли Demo!',
-      'Вы накопили ' + S.gold + ' золота за ' + S.day + ' дней. С этого момента золото можно тратить только на семена пшеницы. Игра продолжается — посмотрим, как далеко вы зайдёте!',
-      {showContinue: true});
+    showOverlay('🏆 Хутор процветает!',
+      'Вы накопили ' + S.gold + ' золота за ' + S.day + ' дней. Амбар полон, торговец доволен, вороны облетают стороной.', true);
   }
 }
 
@@ -645,11 +745,23 @@ function act(type){
     else if (r < 0.35) { S.inv.berries++; S.stats.berries++; msg += ' и 🫐 горсть ягод'; }
     SFX.chop();
   }
+  if (type === 'mine') {
+    const n = S.tools.iron_pick ? 3 : 1;
+    S.inv.stone += n; S.stats.stone += n;
+    msg = '🪨 +' + n + ' камня';
+    if (Math.random() < 0.12) { S.inv.herb++; S.stats.herb++; msg += ' и 🌿 травы'; }
+    SFX.mine();
+  }
   if (type === 'forage') {
     const r = Math.random();
-    if (r < 0.45)      { S.inv.berries += 2; S.stats.berries += 2; msg = '🫐 +2 ягод'; }
-    else if (r < 0.80) { S.inv.herb += 1;    S.stats.herb += 1;    msg = '🌿 +1 травы'; }
-    else               { S.inv.seeds_wheat++; msg = '🌱 Нашлись семена пшеницы (+1)'; }
+    // Поскольку семян в магазине мало, в дикой природе можно найти всё для крафтов
+    if (r < 0.25)      { S.inv.berries += 2; S.stats.berries += 2; msg = '🫐 +2 ягод'; }
+    else if (r < 0.45) { S.inv.herb += 1;    S.stats.herb += 1;    msg = '🌿 +1 травы'; }
+    else if (r < 0.60) { S.inv.wheat += 2;   S.stats.wheat += 2;   msg = '🌾 +2 пшеницы'; }
+    else if (r < 0.72) { S.inv.carrot += 2;  S.stats.carrot += 2;  msg = '🥕 +2 моркови'; }
+    else if (r < 0.82) { S.inv.pumpkin += 1; S.stats.pumpkin += 1; msg = '🎃 +1 тыква'; }
+    else if (r < 0.92) { S.inv.seeds_tomato++; msg = '🌱🍅 Найдены семена помидора (+1)'; }
+    else               { S.inv.seeds_cucumber++; msg = '🌱🥒 Найдены семена огурца (+1)'; }
     SFX.forage();
   }
   if (type === 'fish') {
@@ -681,7 +793,7 @@ function act(type){
     S.inv.candy++; S.stats.candy++;
     msg += ' и 🍬 конфета';
   }
-  if ((type === 'chop') && ACTIVE_EVENT?.id === 'new_year' && Math.random() < 0.2){
+  if ((type === 'chop' || type === 'mine') && ACTIVE_EVENT?.id === 'new_year' && Math.random() < 0.2){
     S.inv.snowball++; S.stats.snowball++;
     msg += ' и ❄️ снежок';
   }
@@ -725,7 +837,6 @@ function harvest(i){
 
 function buyPlot(i){
   if (S.over) return;
-  if (S.demoPassed) { log('🏁 После прохождения Demo землю купить нельзя — золото только на семена пшеницы.'); SFX.error(); render(); return; }
   const p = S.plots[i];
   if (!p || !p.locked) return;
   if (S.gold < PLOT_PRICE) { log('💰 Не хватает золота на грядку.'); SFX.error(); render(); return; }
@@ -763,9 +874,6 @@ function craft(id){
 /* ---------- Торговля ---------- */
 function buy(k){
   if (S.over) return;
-  if (S.demoPassed && k !== 'seeds_wheat'){
-    log('🏁 После Demo золото можно тратить только на семена пшеницы.'); SFX.error(); render(); return;
-  }
   const p = buyPrice(k);
   if (p == null) return;
   if (S.gold < p) { log('💰 Не хватает золота.'); SFX.error(); render(); return; }
@@ -785,7 +893,7 @@ function sell(k){
   addGold(p);
   SFX.sell();
   log('💰 Продано: ' + NAMES[k] + ' за ' + p + ' золота');
-  checkDemo();
+  checkWin();
   render();
 }
 
@@ -806,9 +914,8 @@ function endDay(){
 
   for (const p of S.plots) if (p.crop && !p.locked) p.days++;
 
-  // Вороны не трогают грядку №1
   if (!S.tools.scarecrow && Math.random() < 0.25) {
-    const growing = S.plots.filter((p, idx) => idx !== 0 && p.crop && !p.locked && p.days < CROPS[p.crop].days);
+    const growing = S.plots.filter(p => p.crop && !p.locked && p.days < CROPS[p.crop].days);
     if (growing.length) {
       const t = growing[Math.floor(Math.random() * growing.length)];
       t.crop = null; t.days = 0;
@@ -831,7 +938,7 @@ function endDay(){
     addLeaderboardEntry();
     SFX.error();
     showOverlay('💀 Хутор опустел',
-      'Вы не пережили эту зиму. Продержались ' + S.day + ' дней и накопили ' + S.gold + ' золота.');
+      'Вы не пережили эту зиму. Продержались ' + S.day + ' дней и накопили ' + S.gold + ' золота.', false);
     render();
     return;
   }
@@ -861,14 +968,13 @@ function render(){
 
   const openPlots = S.plots.filter(p => !p.locked).length;
   const lockedPlots = PLOTS_COUNT - openPlots;
-
-  if (S.demoPassed) {
-    $('#ui-goal').textContent =
-      '🏁 Demo пройдено! Продолжайте играть · 💰 ' + S.gold +
-      ' · золото тратится только на семена пшеницы';
+  
+  if (S.won) {
+    $('#ui-goal').textContent = '🏆 Цель достигнута! Вы играете ради удовольствия.';
+  } else if (S.over) {
+    $('#ui-goal').textContent = '';
   } else {
-    $('#ui-goal').textContent = S.over ? '' :
-      '🎯 Цель: ' + GOAL + ' 💰 (осталось ' + Math.max(0, GOAL - S.gold) + ') · ' +
+    $('#ui-goal').textContent = '🎯 Цель: ' + GOAL + ' 💰 (осталось ' + Math.max(0, GOAL - S.gold) + ') · ' +
       '🌱 грядок: ' + openPlots + '/' + PLOTS_COUNT +
       (lockedPlots ? ' · новые по ' + PLOT_PRICE + ' 💰' : '');
   }
@@ -876,7 +982,7 @@ function render(){
   const caveBtn = document.getElementById('cave-btn');
   if (caveBtn) {
     const hasPick = S.tools.wooden_pick || S.tools.iron_pick;
-    caveBtn.disabled = !hasPick;
+    caveBtn.disabled = !hasPick || S.over;
     caveBtn.textContent = hasPick ? 'Идти' : 'Нужна кирка';
   }
 
@@ -889,14 +995,15 @@ function renderFarm(){
       return '<div class="plot locked">' +
         '<div class="plot-emoji">🔒</div>' +
         '<div class="plot-info">Грядка №' + (i+1) + '</div>' +
-        '<button class="gold" onclick="buyPlot(' + i + ')" ' + ((S.gold < PLOT_PRICE || S.demoPassed) ? 'disabled' : '') + '>' + PLOT_PRICE + ' 💰</button>' +
+        '<button class="gold" onclick="buyPlot(' + i + ')" ' + (S.gold < PLOT_PRICE || S.over ? 'disabled' : '') + '>' + PLOT_PRICE + ' 💰</button>' +
       '</div>';
     }
     if (!p.crop) {
       let seedButtons = '';
       for (const key in CROPS) {
         const c = CROPS[key];
-        seedButtons += '<button onclick="plant(' + i + ',\'' + key + '\')" ' + ((S.inv[c.seed] || 0) < 1 ? 'disabled' : '') + '>' + c.emoji + ' ' + (S.inv[c.seed] || 0) + '</button>';
+        // Используем аватар семян (🌱🍅 / 🌱🥒) и количество
+        seedButtons += '<button class="seed-btn" onclick="plant(' + i + ',\'' + key + '\')" ' + ((S.inv[c.seed] || 0) < 1 || S.over ? 'disabled' : '') + '>' + EMO[c.seed] + ' ' + (S.inv[c.seed] || 0) + '</button>';
       }
       return '<div class="plot">' +
         '<div class="plot-emoji">🟫</div>' +
@@ -905,18 +1012,25 @@ function renderFarm(){
       '</div>';
     }
     const c = CROPS[p.crop];
+    const progress = Math.min(100, Math.round((p.days / c.days) * 100));
+    
     if (p.days >= c.days) {
       return '<div class="plot ready">' +
         '<div class="plot-emoji">' + c.emoji + '</div>' +
         '<div class="plot-info">Созрело!</div>' +
-        '<button onclick="harvest(' + i + ')">Собрать</button>' +
+        '<button onclick="harvest(' + i + ')" ' + (S.over ? 'disabled' : '') + '>Собрать</button>' +
       '</div>';
     }
-    const stages = ['🌱', '🌿', '🌾'];
+    
+    // Стадии роста
+    const stages = ['🌱', '🌿', '🌸']; 
     const st = stages[Math.min(stages.length - 1, Math.floor(p.days / c.days * stages.length))];
+    
     return '<div class="plot">' +
       '<div class="plot-emoji">' + st + '</div>' +
-      '<div class="plot-info">' + c.name + '<br>ещё ' + (c.days - p.days) + ' дн.</div>' +
+      '<div class="plot-info">' + c.name + '</div>' +
+      '<div class="plot-progress"><i style="width:' + progress + '%"></i></div>' +
+      '<div class="plot-info">' + (c.days - p.days) + ' дн.</div>' +
     '</div>';
   }).join('');
 }
@@ -925,7 +1039,7 @@ function renderCraft(){
   $('#craft').innerHTML = RECIPES.map(r => {
     const owned  = r.once && S.tools[r.id];
     const locked = r.need && !S.tools[r.need];
-    let can = !owned && !locked;
+    let can = !owned && !locked && !S.over;
     for (const k in r.cost) if ((S.inv[k] || 0) < r.cost[k]) can = false;
 
     let costStr = Object.keys(r.cost).map(k => EMO[k] + r.cost[k]).join(' ');
@@ -942,9 +1056,7 @@ function renderCraft(){
 
 function renderShop(){
   const m = isMerchant();
-  // После Demo покупать можно только семена пшеницы
-  let buyKeys = Object.keys(PRICES).filter(k => S.prices[k].buy);
-  if (S.demoPassed) buyKeys = ['seeds_wheat'];
+  const buyKeys = Object.keys(PRICES).filter(k => S.prices[k].buy);
   const sellKeys = Object.keys(PRICES).filter(k => S.prices[k].sell && (S.inv[k] || 0) > 0);
 
   let html = '<div class="shop-note ' + (m ? 'hot' : '') + '">' +
@@ -953,30 +1065,23 @@ function renderShop(){
     (ACTIVE_EVENT ? '<br><small>✨ ' + ACTIVE_EVENT.name + ': продажа ×' + ACTIVE_EVENT.sellMultiplier + '</small>' : '') +
     '</div>';
 
-  if (S.demoPassed) {
-    html += '<div class="shop-note hot">🏁 Demo пройдено — золото теперь можно тратить только на семена пшеницы. Покупка земли недоступна.</div>';
-  }
-
   html += '<h4>🔓 Земля</h4>';
-  if (S.demoPassed) {
-    html += '<div style="color:#9fb0a0;font-size:13px">После прохождения Demo покупка земли недоступна.</div>';
+  const lockedIdx = S.plots.map((p,i)=>({p,i})).filter(o=>o.p.locked).map(o=>o.i);
+  if (!lockedIdx.length) {
+    html += '<div style="color:#9fb0a0;font-size:13px">Все грядки уже расчищены.</div>';
   } else {
-    const lockedIdx = S.plots.map((p,i)=>({p,i})).filter(o=>o.p.locked).map(o=>o.i);
-    if (!lockedIdx.length) {
-      html += '<div style="color:#9fb0a0;font-size:13px">Все грядки уже расчищены.</div>';
-    } else {
-      html += '<div class="shop-row"><span>🌱 Новая грядка (№' + (lockedIdx[0]+1) + ')</span>' +
-        '<span class="price">' + PLOT_PRICE + ' 💰</span>' +
-        '<button class="gold" onclick="buyPlot(' + lockedIdx[0] + ')" ' + (S.gold < PLOT_PRICE ? 'disabled' : '') + '>Купить</button></div>';
-    }
+    html += '<div class="shop-row"><span>🌱 Новая грядка (№' + (lockedIdx[0]+1) + ')</span>' +
+      '<span class="price">' + PLOT_PRICE + ' 💰</span>' +
+      '<button class="gold" onclick="buyPlot(' + lockedIdx[0] + ')" ' + (S.gold < PLOT_PRICE || S.over ? 'disabled' : '') + '>Купить</button></div>';
   }
 
-  html += '<h4>Купить</h4>';
+  html += '<h4>Купить семена</h4>';
   for (const k of buyKeys) {
     const p = buyPrice(k);
+    // Показываем аватар семян (🌱🍅 / 🌱🥒)
     html += '<div class="shop-row"><span>' + EMO[k] + ' ' + NAMES[k] + '</span>' +
       '<span class="price">' + p + ' 💰</span>' +
-      '<button onclick="buy(\'' + k + '\')" ' + (S.gold < p ? 'disabled' : '') + '>Купить</button></div>';
+      '<button onclick="buy(\'' + k + '\')" ' + (S.gold < p || S.over ? 'disabled' : '') + '>Купить</button></div>';
   }
 
   html += '<h4>Продать</h4>';
@@ -985,7 +1090,7 @@ function renderShop(){
     const p = sellPrice(k);
     html += '<div class="shop-row"><span>' + EMO[k] + ' ' + NAMES[k] + ' <small style="color:#9fb0a0">×' + S.inv[k] + '</small></span>' +
       '<span class="price">' + p + ' 💰</span>' +
-      '<button class="ghost" onclick="sell(\'' + k + '\')">Продать</button></div>';
+      '<button class="ghost" onclick="sell(\'' + k + '\')" ' + (S.over ? 'disabled' : '') + '>Продать</button></div>';
   }
 
   $('#shop').innerHTML = html;
@@ -998,9 +1103,9 @@ function renderInv(){
     return;
   }
   $('#inv').innerHTML = keys.map(k => {
-    const edible = FOOD[k] ? '<button onclick="eat(\'' + k + '\')">Съесть +' + FOOD[k] + '</button>' : '';
+    const edible = FOOD[k] ? '<button onclick="eat(\'' + k + '\')" ' + (S.over ? 'disabled' : '') + '>Съесть +' + FOOD[k] + '</button>' : '';
     const sp = sellPrice(k);
-    const sellable = sp != null ? '<button class="ghost" onclick="sell(\'' + k + '\')">Продать ' + sp + ' 💰</button>' : '';
+    const sellable = sp != null ? '<button class="ghost" onclick="sell(\'' + k + '\')" ' + (S.over ? 'disabled' : '') + '>Продать ' + sp + ' 💰</button>' : '';
     return '<div class="item">' + EMO[k] + ' ' + NAMES[k] + ' <b>×' + S.inv[k] + '</b> ' + edible + sellable + '</div>';
   }).join('');
 }
@@ -1009,7 +1114,7 @@ function renderStats(){
   const lbEl = document.getElementById('leaderboard');
   if (lbEl){
     if (!LEADERBOARD.length){
-      lbEl.innerHTML = '<div style="color:#9fb0a0;font-size:13px">Пока пусто. Пройди Demo (500 💰) или заверши партию — результат появится здесь.</div>';
+      lbEl.innerHTML = '<div style="color:#9fb0a0;font-size:13px">Пока пусто. Заверши партию (победа или смерть) — результат появится здесь.</div>';
     } else {
       let html = '<table class="lb-table"><thead><tr>' +
         '<th>#</th><th>💰</th><th>Дней</th><th>Урожай</th><th>Время</th><th>Дата</th><th>Итог</th>' +
@@ -1066,34 +1171,35 @@ function renderStats(){
     '<div>🛒 Потрачено золота: <b>' + (st.goldSpent || 0) + '</b></div>' +
     '<div>📅 Дней в этой партии: <b>' + S.day + '</b></div>' +
     '<div>⏱️ Время в игре: <b>' + fmtTime(liveTime) + '</b></div>' +
-    (S.demoPassed ? '<div>🏁 Demo: <b>пройдено</b></div>' : '') +
   '</div>';
   el.innerHTML = grid;
 }
 
 /* ---------- Оверлей ---------- */
-function showOverlay(title, text, opts = {}){
+function showOverlay(title, text, isWin = false){
   $('#ov-title').textContent = title;
   $('#ov-text').textContent = text;
-  const cont = document.getElementById('ov-continue');
-  const rest = document.getElementById('ov-restart');
-  if (opts.showContinue){
-    cont.style.display = 'block';
-    rest.style.flex = '0 0 auto';
+  
+  const contBtn = document.getElementById('ov-continue');
+  if (isWin) {
+    contBtn.classList.remove('hide');
   } else {
-    cont.style.display = 'none';
-    rest.style.flex = '1';
+    contBtn.classList.add('hide');
   }
+  
   $('#overlay').classList.remove('hidden');
 }
+
 function continueGame(){
+  S.over = false;
   $('#overlay').classList.add('hidden');
-  SFX.click();
   startSession();
+  log('🌻 Вы решили остаться на хуторе. Игра продолжается!');
   render();
 }
+
 function restart(){
-  if (S && !S.over && S.gold > 0){
+  if (S && !S.over && S.gold > 0 && !S.won){
     stopSession();
     addLeaderboardEntry();
   }
