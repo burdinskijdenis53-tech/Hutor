@@ -178,10 +178,9 @@
   <div class="panel" id="p-actions">
     <div class="actions">
       <div class="act"><div class="e">🪵</div><div class="n">Рубить лес</div><div class="c">1 энергия · древесина</div><button onclick="act('chop')">Идти</button></div>
-      <div class="act"><div class="e">🪨</div><div class="n">Карьер</div><div class="c">1 энергия · камень</div><button onclick="act('mine')">Идти</button></div>
       <div class="act"><div class="e">🌿</div><div class="n">Собирательство</div><div class="c">1 энергия · ягоды, травы</div><button onclick="act('forage')">Идти</button></div>
       <div class="act"><div class="e">🎣</div><div class="n">Рыбалка</div><div class="c">1 энергия · рыба</div><button onclick="act('fish')">Идти</button></div>
-      <div class="act"><div class="e">🕳️</div><div class="n">Пещера</div><div class="c">1 энергия · руда</div><button id="cave-btn" onclick="act('cave')">Идти</button></div>
+      <div class="act"><div class="e">🕳️</div><div class="n">Пещера</div><div class="c">1 энергия · руда, камень</div><button id="cave-btn" onclick="act('cave')">Идти</button></div>
     </div>
     <div style="margin-top:14px"><button class="gold" style="width:100%;padding:12px" onclick="endDay()">🌙 Закончить день</button></div>
   </div>
@@ -273,9 +272,8 @@ const NEED_NAMES = {
   oven: 'печь', wooden_pick: 'деревянная кирка', axe: 'топор', rod: 'удочка'
 };
 const RECIPES = [
-  {id:'wooden_pick', name:'Деревянная кирка', emoji:'⛏️', cost:{wood:3, stone:2}, desc:'Открывает пещеру', once:true},
+  {id:'wooden_pick', name:'Деревянная кирка', emoji:'⛏️', cost:{wood:5}, desc:'Открывает пещеру', once:true},
   {id:'axe',       name:'Топор',    emoji:'🪓', cost:{wood:5, stone:3},  desc:'+1 древесины за рубку', once:true},
-  {id:'pick',      name:'Кирка',    emoji:'⛏️', cost:{wood:5, stone:4},  desc:'+1 камня за добычу',    once:true},
   {id:'rod',       name:'Удочка',   emoji:'🎣', cost:{wood:4, herb:2},   desc:'Гораздо лучше клюёт',   once:true},
   {id:'oven',      name:'Печь',     emoji:'🔥', cost:{stone:12, wood:4}, desc:'Плавит руду и печёт',   once:true},
   {id:'scarecrow', name:'Пугало',   emoji:'🎃', cost:{wood:6, wheat:2},  desc:'Защищает посевы от ворон', once:true},
@@ -566,7 +564,7 @@ function newGame(){
       candy:0, snowball:0
     },
     tools:{
-      axe:false, pick:false, rod:false, oven:false, scarecrow:false,
+      axe:false, rod:false, oven:false, scarecrow:false,
       wooden_pick:false, iron_pick:false, iron_axe:false, gold_rod:false
     },
     plots:Array.from({length: PLOTS_COUNT}, (_, i) => ({
@@ -641,13 +639,6 @@ function act(type){
     else if (r < 0.35) { S.inv.berries++; S.stats.berries++; msg += ' и 🫐 горсть ягод'; }
     SFX.chop();
   }
-  if (type === 'mine') {
-    const n = S.tools.iron_pick ? 3 : (S.tools.pick ? 2 : 1);
-    S.inv.stone += n; S.stats.stone += n;
-    msg = '🪨 +' + n + ' камня';
-    if (Math.random() < 0.12) { S.inv.herb++; S.stats.herb++; msg += ' и 🌿 травы'; }
-    SFX.mine();
-  }
   if (type === 'forage') {
     const r = Math.random();
     if (r < 0.45)      { S.inv.berries += 2; S.stats.berries += 2; msg = '🫐 +2 ягод'; }
@@ -684,7 +675,7 @@ function act(type){
     S.inv.candy++; S.stats.candy++;
     msg += ' и 🍬 конфета';
   }
-  if ((type === 'chop' || type === 'mine') && ACTIVE_EVENT?.id === 'new_year' && Math.random() < 0.2){
+  if ((type === 'chop') && ACTIVE_EVENT?.id === 'new_year' && Math.random() < 0.2){
     S.inv.snowball++; S.stats.snowball++;
     msg += ' и ❄️ снежок';
   }
@@ -1083,7 +1074,7 @@ loadSoundState();
 updateSoundUI();
 loadLeaderboard();
 initAudioCtx();
-initMusic('music.mp3'); // положи файл музыки рядом, если нужно
+initMusic('music.mp3');
 
 newGame();
 
@@ -1100,4 +1091,4 @@ setInterval(() => {
 }, 60000);
 </script>
 </body>
-  </html>
+</html>
