@@ -39,7 +39,7 @@
   .panel{display:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
   .panel.active{display:block}
   
-  /* --- НОВЫЙ ДИЗАЙН ГРЯДОК --- */
+  /* --- ДИЗАЙН ГРЯДОК --- */
   #farm{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
   .plot{
     background: var(--soil);
@@ -48,7 +48,7 @@
     border-radius: 12px;
     padding: 8px;
     text-align: center;
-    min-height: 135px;
+    min-height: 140px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -105,18 +105,25 @@
   }
   
   /* Кнопки семян на грядке */
+  .seed-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+  }
   .seed-btn {
+    flex: 1 1 40%;
     background: var(--wood);
     color: var(--text);
     border: 1px solid #7a5a2a;
-    padding: 5px 4px;
-    font-size: 12px;
+    padding: 4px 2px;
+    font-size: 11px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 2px;
     border-radius: 6px;
-    margin-top: 4px;
+    margin-top: 2px;
   }
   .seed-btn:hover:not(:disabled) {
     background: #6a4a2a;
@@ -333,20 +340,23 @@ const NAMES = {
 };
 const EMO = {
   wood:'🪵', stone:'🪨', wheat:'🌾', carrot:'🥕', fish:'🐟', berries:'🫐',
-  herb:'🌿', bread:'🍞', seeds_wheat:'🌱', seeds_carrot:'🌰', apple:'🍎',
+  herb:'🌿', bread:'🍞', seeds_wheat:'🌾', seeds_carrot:'🥕', apple:'🍎',
   pumpkin:'🎃', tomato:'🍅', cucumber:'🥒', salad:'🥗', pumpkin_pie:'🥧',
   
-  // Аватары для семян (чтобы отличать их в сумке и магазине)
-  seeds_tomato: '🌱🍅', 
-  seeds_cucumber: '🌱🥒',
-  seeds_pumpkin:'🌱', 
+  // Убрали 🌱, оставили только овощи
+  seeds_pumpkin:'🎃', 
+  seeds_tomato: '🍅', 
+  seeds_cucumber: '🥒',
   
   iron_ore:'🪨', gold_ore:'✨', iron_ingot:'🔩', gold_ingot:'🥇',
   candy:'🍬', snowball:'❄️'
 };
 
-// Оставляем только помидоры и огурцы для грядок
+// Возвращаем ВСЕ культуры
 const CROPS = {
+  wheat:  {name:'Пшеница', seed:'seeds_wheat',  days:3, out:['wheat',4],  emoji:'🌾'},
+  carrot: {name:'Морковь', seed:'seeds_carrot', days:2, out:['carrot',3], emoji:'🥕'},
+  pumpkin: {name:'Тыква', seed:'seeds_pumpkin', days:4, out:['pumpkin',2], emoji:'🎃'},
   tomato: {name:'Помидор', seed:'seeds_tomato', days:2, out:['tomato',3], emoji:'🍅'},
   cucumber: {name:'Огурец', seed:'seeds_cucumber', days:2, out:['cucumber',3], emoji:'🥒'}
 };
@@ -360,8 +370,9 @@ const PRICES = {
   iron_ore:{sell:15}, gold_ore:{sell:30},
   iron_ingot:{sell:45}, gold_ingot:{sell:90},
   pumpkin_pie:{sell:50}, salad:{sell:35},
-  // В магазине теперь только эти семена:
-  seeds_tomato:{buy:7}, seeds_cucumber:{buy:6},
+  // Возвращаем все семена в магазин
+  seeds_wheat:{buy:5}, seeds_carrot:{buy:8},
+  seeds_pumpkin:{buy:12}, seeds_tomato:{buy:7}, seeds_cucumber:{buy:6},
   candy:{sell:8}, snowball:{sell:3}
 };
 
@@ -663,8 +674,8 @@ function newGame(){
     inv:{
       wood:0, stone:0, wheat:0, carrot:0, fish:0, berries:0, herb:0,
       bread:0, apple:0,
-      // Даем немного стартовых семян (только помидоры и огурцы)
-      seeds_tomato:2, seeds_cucumber:2,
+      // Даем стартовые семена ВСЕХ культур
+      seeds_wheat:2, seeds_carrot:1, seeds_pumpkin:1, seeds_tomato:2, seeds_cucumber:2,
       pumpkin:0, tomato:0, cucumber:0, salad:0, pumpkin_pie:0,
       iron_ore:0, gold_ore:0, iron_ingot:0, gold_ingot:0,
       candy:0, snowball:0
@@ -754,14 +765,13 @@ function act(type){
   }
   if (type === 'forage') {
     const r = Math.random();
-    // Поскольку семян в магазине мало, в дикой природе можно найти всё для крафтов
     if (r < 0.25)      { S.inv.berries += 2; S.stats.berries += 2; msg = '🫐 +2 ягод'; }
     else if (r < 0.45) { S.inv.herb += 1;    S.stats.herb += 1;    msg = '🌿 +1 травы'; }
-    else if (r < 0.60) { S.inv.wheat += 2;   S.stats.wheat += 2;   msg = '🌾 +2 пшеницы'; }
-    else if (r < 0.72) { S.inv.carrot += 2;  S.stats.carrot += 2;  msg = '🥕 +2 моркови'; }
-    else if (r < 0.82) { S.inv.pumpkin += 1; S.stats.pumpkin += 1; msg = '🎃 +1 тыква'; }
-    else if (r < 0.92) { S.inv.seeds_tomato++; msg = '🌱🍅 Найдены семена помидора (+1)'; }
-    else               { S.inv.seeds_cucumber++; msg = '🌱🥒 Найдены семена огурца (+1)'; }
+    else if (r < 0.60) { S.inv.seeds_wheat++; msg = '🌾 Семена пшеницы (+1)'; }
+    else if (r < 0.72) { S.inv.seeds_carrot++; msg = '🥕 Семена моркови (+1)'; }
+    else if (r < 0.82) { S.inv.seeds_pumpkin++; msg = '🎃 Семена тыквы (+1)'; }
+    else if (r < 0.92) { S.inv.seeds_tomato++; msg = '🍅 Семена помидора (+1)'; }
+    else               { S.inv.seeds_cucumber++; msg = '🥒 Семена огурца (+1)'; }
     SFX.forage();
   }
   if (type === 'fish') {
@@ -1002,13 +1012,13 @@ function renderFarm(){
       let seedButtons = '';
       for (const key in CROPS) {
         const c = CROPS[key];
-        // Используем аватар семян (🌱🍅 / 🌱🥒) и количество
+        // Используем аватар семян (без 🌱)
         seedButtons += '<button class="seed-btn" onclick="plant(' + i + ',\'' + key + '\')" ' + ((S.inv[c.seed] || 0) < 1 || S.over ? 'disabled' : '') + '>' + EMO[c.seed] + ' ' + (S.inv[c.seed] || 0) + '</button>';
       }
       return '<div class="plot">' +
         '<div class="plot-emoji">🟫</div>' +
         '<div class="plot-info">№' + (i+1) + ' · пусто</div>' +
-        seedButtons +
+        '<div class="seed-grid">' + seedButtons + '</div>' +
       '</div>';
     }
     const c = CROPS[p.crop];
@@ -1078,7 +1088,7 @@ function renderShop(){
   html += '<h4>Купить семена</h4>';
   for (const k of buyKeys) {
     const p = buyPrice(k);
-    // Показываем аватар семян (🌱🍅 / 🌱🥒)
+    // Показываем аватар семян (без 🌱)
     html += '<div class="shop-row"><span>' + EMO[k] + ' ' + NAMES[k] + '</span>' +
       '<span class="price">' + p + ' 💰</span>' +
       '<button onclick="buy(\'' + k + '\')" ' + (S.gold < p || S.over ? 'disabled' : '') + '>Купить</button></div>';
@@ -1241,4 +1251,4 @@ setInterval(() => {
 }, 60000);
 </script>
 </body>
-</html>
+  </html>
