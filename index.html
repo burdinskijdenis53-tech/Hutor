@@ -10,7 +10,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 
 <style>
-  /* --- ДИЗАЙН-СИСТЕМА --- */
   :root {
     --bg: #0f1711; --panel: #1a241c; --panel-hover: #223024;
     --border: #2e4032; --text: #e8ede8; --text-muted: #8a9c8f;
@@ -19,24 +18,17 @@
     --soil: #3e2723; --wood: #5d4037;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    background: var(--bg); color: var(--text);
-    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
-  }
+  body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
   h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 10px; }
 
-  /* --- ШАПКА (СТАТИСТИКА) --- */
-  header {
-    background: var(--panel); padding: 10px 15px;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
-    border-bottom: 2px solid var(--border); z-index: 10;
-  }
+  /* --- ШАПКА --- */
+  header { background: var(--panel); padding: 10px 15px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; border-bottom: 2px solid var(--border); z-index: 10; position: relative; }
   .stat-box { text-align: center; }
   .stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
   .stat-value { font-size: 16px; font-weight: bold; margin-top: 2px; }
   .progress-bar { height: 4px; background: #000; border-radius: 2px; margin-top: 4px; overflow: hidden; }
   .progress-fill { height: 100%; transition: width 0.3s ease; }
+  #settings-btn { position: absolute; right: 10px; top: 10px; background: transparent; font-size: 18px; padding: 0; box-shadow: none; }
 
   /* --- ЦЕНТРАЛЬНАЯ ЧАСТЬ --- */
   main { flex: 1; overflow-y: auto; padding: 15px; padding-bottom: 80px; }
@@ -45,21 +37,13 @@
   @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
   /* --- КВЕСТЫ --- */
-  #quest-board {
-    background: linear-gradient(135deg, #2e4032, #1a241c); border: 1px solid var(--green);
-    border-radius: 12px; padding: 12px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;
-  }
+  #quest-board { background: linear-gradient(135deg, #2e4032, #1a241c); border: 1px solid var(--green); border-radius: 12px; padding: 12px; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
   .quest-icon { font-size: 24px; }
   .quest-text { flex: 1; font-size: 13px; line-height: 1.4; }
 
   /* --- ГРЯДКИ --- */
   .farm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; }
-  .plot {
-    background: var(--soil); border: 2px solid var(--wood); border-radius: 10px;
-    padding: 10px; text-align: center; position: relative; min-height: 130px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    box-shadow: inset 0 4px 8px rgba(0,0,0,0.5);
-  }
+  .plot { background: var(--soil); border: 2px solid var(--wood); border-radius: 10px; padding: 10px; text-align: center; position: relative; min-height: 130px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 0 4px 8px rgba(0,0,0,0.5); }
   .plot.ready { border-color: var(--green); box-shadow: 0 0 15px rgba(124,179,66,0.4), inset 0 4px 8px rgba(0,0,0,0.5); }
   .plot.locked { background: #2a2a2a; border-color: #444; opacity: 0.8; justify-content: center; }
   .plot-emoji { font-size: 32px; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.5)); }
@@ -69,10 +53,7 @@
 
   /* --- ЖИВОТНЫЕ --- */
   .animal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 15px; }
-  .animal-card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
-    padding: 10px; text-align: center;
-  }
+  .animal-card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
   .animal-card.fed { border-color: var(--green); }
   .animal-card.hungry { border-color: var(--red); animation: pulse-red 1s infinite alternate; }
   @keyframes pulse-red { from { box-shadow: 0 0 5px rgba(239,83,80,0.2); } to { box-shadow: 0 0 15px rgba(239,83,80,0.6); } }
@@ -80,90 +61,52 @@
   .animal-btn { width: 100%; padding: 6px; font-size: 11px; margin-top: 5px; }
 
   /* --- КНОПКИ И КАРТОЧКИ --- */
-  button {
-    background: var(--green); color: #fff; border: none; border-radius: 8px;
-    padding: 10px 15px; font-size: 14px; font-weight: bold; cursor: pointer;
-    transition: all 0.1s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  }
+  button { background: var(--green); color: #fff; border: none; border-radius: 8px; padding: 10px 15px; font-size: 14px; font-weight: bold; cursor: pointer; transition: all 0.1s ease; box-shadow: 0 2px 4px rgba(0,0,0,0.2); }
   button:active { transform: scale(0.96); }
   button:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(1); }
   button.ghost { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
   button.gold { background: var(--gold); color: #333; }
   button.red { background: var(--red); }
-  button.blue { background: var(--blue); }
 
   .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .action-card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
-    padding: 15px; text-align: center; cursor: pointer; transition: background 0.2s;
-  }
+  .action-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; transition: background 0.2s; }
   .action-card:hover { background: var(--panel-hover); }
   .action-emoji { font-size: 30px; margin-bottom: 5px; }
   .action-title { font-weight: bold; font-size: 14px; margin-bottom: 5px; }
   .action-desc { font-size: 11px; color: var(--text-muted); }
 
-  /* --- МАГАЗИН / КАРТА --- */
-  .list-row {
-    display: flex; align-items: center; background: var(--panel);
-    padding: 10px 15px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border);
-  }
+  /* --- СПИСКИ --- */
+  .list-row { display: flex; align-items: center; background: var(--panel); padding: 10px 15px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); }
   .list-info { flex: 1; }
   .list-title { font-weight: bold; font-size: 14px; }
   .list-sub { font-size: 11px; color: var(--text-muted); }
   .list-price { color: var(--gold); font-weight: bold; margin-right: 15px; }
 
-  /* --- НАВИГАЦИЯ ВНИЗУ --- */
-  .bottom-nav {
-    position: fixed; bottom: 0; left: 0; width: 100%;
-    background: var(--panel); border-top: 2px solid var(--border);
-    display: flex; justify-content: space-around; padding: 8px 5px; z-index: 20;
-  }
-  .nav-btn {
-    background: none; box-shadow: none; color: var(--text-muted);
-    display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px;
-    font-size: 10px; flex: 1;
-  }
+  /* --- НАВИГАЦИЯ --- */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--panel); border-top: 2px solid var(--border); display: flex; justify-content: space-around; padding: 8px 5px; z-index: 20; }
+  .nav-btn { background: none; box-shadow: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px; font-size: 10px; flex: 1; }
   .nav-btn .icon { font-size: 20px; }
   .nav-btn.active { color: var(--green); transform: translateY(-2px); }
 
-  /* --- ВСПЛЫВАЮЩИЙ ТЕКСТ (FLOATING TEXT) --- */
-  .floating-text {
-    position: fixed; pointer-events: none; font-weight: bold; font-size: 16px;
-    color: var(--gold); text-shadow: 0 2px 4px #000; z-index: 999;
-    animation: floatUp 1s ease-out forwards;
-  }
-  @keyframes floatUp {
-    0% { opacity: 1; transform: translateY(0) scale(1); }
-    100% { opacity: 0; transform: translateY(-50px) scale(1.2); }
-  }
-
-  /* --- ЛОГИ И ОКНА --- */
+  /* --- ЭФФЕКТЫ --- */
+  .floating-text { position: fixed; pointer-events: none; font-weight: bold; font-size: 16px; color: var(--gold); text-shadow: 0 2px 4px #000; z-index: 999; animation: floatUp 1s ease-out forwards; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-50px) scale(1.2); } }
   #toast-container { position: fixed; top: 70px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 5px; pointer-events: none; }
-  .toast {
-    background: rgba(0,0,0,0.8); color: white; padding: 8px 16px; border-radius: 20px;
-    font-size: 13px; border: 1px solid var(--border); animation: slideDown 0.3s ease;
-  }
+  .toast { background: rgba(0,0,0,0.8); color: white; padding: 8px 16px; border-radius: 20px; font-size: 13px; border: 1px solid var(--border); animation: slideDown 0.3s ease; }
   @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
 
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200;
-    display: flex; justify-content: center; align-items: center; padding: 20px;
-    backdrop-filter: blur(4px);
-  }
+  /* --- МОДАЛЬНЫЕ ОКНА --- */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; display: flex; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(4px); }
   .modal-overlay.hidden { display: none; }
-  .modal-box {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
-    padding: 25px; width: 100%; max-width: 400px; text-align: center;
-  }
+  .modal-box { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 25px; width: 100%; max-width: 400px; text-align: center; }
   .modal-box input { width: 100%; padding: 12px; margin-bottom: 15px; background: var(--bg); border: 1px solid var(--border); color: white; border-radius: 8px; outline: none; text-align: center; font-size: 16px; }
 </style>
 </head>
 <body>
 
-<!-- Экран входа -->
 <div id="login-screen" class="modal-overlay">
   <div class="modal-box">
-    <h2 style="color:var(--green); margin-bottom:10px;">Добро пожаловать</h2>
+    <h2 style="color:var(--green); margin-bottom:10px;">Хутор Pro</h2>
     <p style="color:var(--text-muted); font-size:13px; margin-bottom:20px;">Введите имя для сохранения прогресса, или играйте как гость.</p>
     <input type="text" id="username-input" placeholder="Ваше имя" maxlength="12">
     <button class="gold" style="width:100%; margin-bottom:10px;" onclick="Auth.login(false)">Войти в аккаунт</button>
@@ -171,18 +114,16 @@
   </div>
 </div>
 
-<!-- Уведомления -->
 <div id="toast-container"></div>
 
-<!-- Основной интерфейс -->
 <div id="app" style="display:none; height:100%; flex-direction:column;">
-  
   <header>
+    <button id="settings-btn" onclick="document.getElementById('modal-settings').classList.remove('hidden')">⚙️</button>
     <div class="stat-box"><div class="stat-label">День</div><div class="stat-value" id="ui-day">1</div></div>
     <div class="stat-box"><div class="stat-label">⚡ Энергия</div><div class="stat-value" id="ui-energy">12</div><div class="progress-bar"><div class="progress-fill" id="bar-energy" style="background:var(--green); width:100%"></div></div></div>
-    <div class="stat-box"><div class="stat-label">❤️ Здоровье</div><div class="stat-value" id="ui-hp">100</div><div class="progress-bar"><div class="progress-fill" id="bar-hp" style="background:var(--red); width:100%"></div></div></div>
+    <div class="stat-box"><div class="stat-label">❤️ Жизнь</div><div class="stat-value" id="ui-hp">100</div><div class="progress-bar"><div class="progress-fill" id="bar-hp" style="background:var(--red); width:100%"></div></div></div>
     <div class="stat-box"><div class="stat-label">🍗 Сытость</div><div class="stat-value" id="ui-hunger">100</div><div class="progress-bar"><div class="progress-fill" id="bar-hunger" style="background:var(--gold); width:100%"></div></div></div>
-    <div class="stat-box"><div class="stat-label">💰 Золото</div><div class="stat-value" style="color:var(--gold)" id="ui-gold">20</div></div>
+    <div class="stat-box"><div class="stat-label">💰 Золото</div><div class="stat-value" style="color:var(--gold)" id="ui-gold">50</div></div>
   </header>
 
   <main>
@@ -210,24 +151,16 @@
       <h4>🪓 Добыча ресурсов</h4>
       <div class="action-grid">
         <div class="action-card" onclick="Game.doAction('chop', event)">
-          <div class="action-emoji">🪵</div>
-          <div class="action-title">Лесопилка</div>
-          <div class="action-desc">Древесина, яблоки</div>
+          <div class="action-emoji">🪵</div><div class="action-title">Лес</div><div class="action-desc">Древесина, яблоки</div>
         </div>
         <div class="action-card" onclick="Game.doAction('mine', event)">
-          <div class="action-emoji">🪨</div>
-          <div class="action-title">Каменоломня</div>
-          <div class="action-desc">Камень, руда (редко)</div>
+          <div class="action-emoji">🪨</div><div class="action-title">Каменоломня</div><div class="action-desc">Камень, руда (редко)</div>
         </div>
         <div class="action-card" onclick="Game.doAction('forage', event)">
-          <div class="action-emoji">🌿</div>
-          <div class="action-title">Собирательство</div>
-          <div class="action-desc">Ягоды, травы</div>
+          <div class="action-emoji">🌿</div><div class="action-title">Собирательство</div><div class="action-desc">Ягоды, травы</div>
         </div>
         <div class="action-card" onclick="Game.doAction('fish', event)">
-          <div class="action-emoji">🎣</div>
-          <div class="action-title">Рыбалка</div>
-          <div class="action-desc">Свежая рыба</div>
+          <div class="action-emoji">🎣</div><div class="action-title">Рыбалка</div><div class="action-desc">Свежая рыба</div>
         </div>
       </div>
       <button class="gold" style="width:100%; margin-top:20px; padding:15px; font-size:16px;" onclick="Game.endDay()">🌙 Закончить день</button>
@@ -241,15 +174,17 @@
 
     <!-- КАРТА (ЗДАНИЯ) -->
     <div class="tab-panel" id="tab-map">
-      <h4>🗺️ Развитие хутора</h4>
+      <h4>🗺️ Постройки</h4>
       <div id="map-list"></div>
+      <h4 style="margin-top:20px;">🏭 Производство</h4>
+      <div id="production-list"></div>
     </div>
 
     <!-- МАГАЗИН -->
     <div class="tab-panel" id="tab-shop">
-      <div id="shop-note" class="list-row" style="justify-content:center; font-size:12px; color:var(--gold);">Торговец</div>
+      <div class="list-row" style="justify-content:center; font-size:12px; color:var(--gold);">🛒 Торговец</div>
       
-      <h4>Купить</h4>
+      <h4>Купить семена</h4>
       <div id="shop-buy-list"></div>
       
       <h4 style="margin-top:20px;">Продать</h4>
@@ -269,7 +204,6 @@
     </div>
   </main>
 
-  <!-- НАВИГАЦИЯ -->
   <nav class="bottom-nav">
     <button class="nav-btn active" onclick="UI.switchTab('farm')"><span class="icon">🌱</span>Ферма</button>
     <button class="nav-btn" onclick="UI.switchTab('actions')"><span class="icon">🪓</span>Добыча</button>
@@ -280,7 +214,6 @@
   </nav>
 </div>
 
-<!-- Модальные окна -->
 <div id="modal-animal" class="modal-overlay hidden">
   <div class="modal-box">
     <h3 style="margin-bottom:15px;">Покупка животных</h3>
@@ -301,31 +234,39 @@
 
 <script>
 /* ==========================================
-   БАЗА ДАННЫХ И КОНФИГУРАЦИЯ
+   БАЗА ДАННЫХ
    ========================================== */
 const DB = {
   crops: {
     wheat:  { name: 'Пшеница', seed: 'seeds_wheat', days: 3, yield: ['wheat', 3], emoji: '🌾' },
     carrot: { name: 'Морковь', seed: 'seeds_carrot', days: 2, yield: ['carrot', 2], emoji: '🥕' },
-    pumpkin:{ name: 'Тыква', seed: 'seeds_pumpkin', days: 4, yield: ['pumpkin', 1], emoji: '🎃' }
+    pumpkin:{ name: 'Тыква', seed: 'seeds_pumpkin', days: 4, yield: ['pumpkin', 1], emoji: '🎃' },
+    corn:   { name: 'Кукуруза', seed: 'seeds_corn', days: 3, yield: ['corn', 2], emoji: '🌽' },
+    potato: { name: 'Картофель', seed: 'seeds_potato', days: 2, yield: ['potato', 3], emoji: '🥔' },
+    strawberry: { name: 'Клубника', seed: 'seeds_strawberry', days: 4, yield: ['strawberry', 2], emoji: '🍓' }
   },
   animals: {
     chicken: { name: 'Курица', emoji: '🐔', price: 150, product: 'egg', interval: 1 },
+    duck:    { name: 'Утка', emoji: '🦆', price: 200, product: 'duck_egg', interval: 1 },
     cow:     { name: 'Корова', emoji: '🐄', price: 400, product: 'milk', interval: 2 },
+    goat:    { name: 'Коза', emoji: '🐐', price: 350, product: 'goat_milk', interval: 2 },
     sheep:   { name: 'Овца', emoji: '🐑', price: 300, product: 'wool', interval: 3 }
   },
   items: {
     wood:'🪵', stone:'🪨', wheat:'🌾', carrot:'🥕', fish:'🐟', berries:'🫐', herb:'🌿', 
-    apple:'🍎', pumpkin:'🎃', egg:'🥚', milk:'🥛', wool:'🧶', 
-    iron_ore:'⛏️', gold_ore:'✨', iron_ingot:'🔩', gold_ingot:'🥇',
-    seeds_wheat:'🌱', seeds_carrot:'🌱', seeds_pumpkin:'🌱',
-    bread:'🍞', fried_eggs:'🍳', berry_pie:'🥧', butter:'🧈', cloth:'🧵'
+    apple:'🍎', pumpkin:'🎃', egg:'🥚', duck_egg:'🥚', milk:'🥛', goat_milk:'🍼', wool:'🧶',
+    corn:'🌽', potato:'🥔', strawberry:'🍓',
+    iron_ore:'🔗', gold_ore:'🪙', iron_ingot:'🔩', gold_ingot:'🥇',
+    seeds_wheat:'🌾', seeds_carrot:'🥕', seeds_pumpkin:'🎃', seeds_corn:'🌽', seeds_potato:'🥔', seeds_strawberry:'🍓',
+    bread:'🍞', fried_eggs:'🍳', berry_pie:'🥧', butter:'🧈', cheese:'🧀', cloth:'🧵',
+    planks:'📏', furniture:'🪑', dried_fish:'🐠', fish_oil:'🫙'
   },
   prices: {
-    seeds_wheat: 10, seeds_carrot: 15, seeds_pumpkin: 25,
-    wheat: 8, carrot: 12, pumpkin: 30, fish: 15, berries: 6, herb: 8, apple: 5,
-    egg: 15, milk: 30, wool: 40, iron_ore: 25, gold_ore: 50,
-    iron_ingot: 60, gold_ingot: 120, bread: 30, fried_eggs: 45, berry_pie: 80, butter: 50, cloth: 90
+    seeds_wheat: 10, seeds_carrot: 15, seeds_pumpkin: 25, seeds_corn: 20, seeds_potato: 15, seeds_strawberry: 30,
+    wheat: 8, carrot: 12, pumpkin: 30, fish: 15, berries: 6, herb: 8, apple: 5, corn: 10, potato: 10, strawberry: 20,
+    egg: 15, duck_egg: 20, milk: 30, goat_milk: 40, wool: 40, iron_ore: 25, gold_ore: 50,
+    iron_ingot: 60, gold_ingot: 120, bread: 30, fried_eggs: 45, berry_pie: 80, butter: 50, cloth: 90, cheese: 70,
+    planks: 15, furniture: 150, dried_fish: 40, fish_oil: 60
   },
   tools: [
     { id: 'axe', name: 'Топор', desc: '+1 древесины', cost: { wood: 5, stone: 3 } },
@@ -334,21 +275,30 @@ const DB = {
     { id: 'iron_pick', name: 'Кирка', desc: 'Шанс руды x2', cost: { iron_ingot: 2, wood: 3 } }
   ],
   buildings: [
-    { id: 'bakery', name: 'Пекарня', price: 500, desc: 'Хлеб, Яичница, Пироги' },
-    { id: 'smelter', name: 'Плавильня', price: 800, desc: 'Переплавка руды в слитки' },
-    { id: 'dairy', name: 'Молочный завод', price: 600, desc: 'Взбивание масла' },
-    { id: 'spinnery', name: 'Прядильня', price: 700, desc: 'Ткань из шерсти' }
+    { id: 'sawmill', name: 'Лесопилка', price: 200, desc: 'Доски и мебель' },
+    { id: 'fish_factory', name: 'Рыбзавод', price: 250, desc: 'Вяленая рыба и жир' },
+    { id: 'bakery', name: 'Пекарня', price: 300, desc: 'Хлеб, пироги, яичница' },
+    { id: 'dairy', name: 'Молочный завод', price: 300, desc: 'Масло и сыр' },
+    { id: 'spinnery', name: 'Прядильня', price: 350, desc: 'Ткань из шерсти' },
+    { id: 'smelter', name: 'Плавильня', price: 400, desc: 'Слитки из руды' }
   ],
   recipes: [
+    { id: 'planks', building: 'sawmill', name: 'Доски', cost: { wood: 2 } },
+    { id: 'furniture', building: 'sawmill', name: 'Мебель', cost: { planks: 4, cloth: 1 } },
+    { id: 'dried_fish', building: 'fish_factory', name: 'Вяленая рыба', cost: { fish: 2 } },
+    { id: 'fish_oil', building: 'fish_factory', name: 'Рыбий жир', cost: { fish: 3 } },
     { id: 'bread', building: 'bakery', name: 'Хлеб', cost: { wheat: 3 } },
     { id: 'fried_eggs', building: 'bakery', name: 'Яичница', cost: { egg: 2 } },
     { id: 'berry_pie', building: 'bakery', name: 'Ягодный пирог', cost: { berries: 2, wheat: 2, egg: 1, milk: 1 } },
-    { id: 'iron_ingot', building: 'smelter', name: 'Железный слиток', cost: { iron_ore: 2 } },
-    { id: 'gold_ingot', building: 'smelter', name: 'Золотой слиток', cost: { gold_ore: 2 } },
+    { id: 'strawberry_pie', building: 'bakery', name: 'Клубничный пирог', cost: { strawberry: 2, wheat: 2, egg: 1, milk: 1 } },
+    { id: 'potato_bread', building: 'bakery', name: 'Картофельный хлеб', cost: { potato: 3, wheat: 1 } },
     { id: 'butter', building: 'dairy', name: 'Масло', cost: { milk: 2 } },
-    { id: 'cloth', building: 'spinnery', name: 'Ткань', cost: { wool: 3 } }
+    { id: 'cheese', building: 'dairy', name: 'Сыр', cost: { goat_milk: 3 } },
+    { id: 'cloth', building: 'spinnery', name: 'Ткань', cost: { wool: 3 } },
+    { id: 'iron_ingot', building: 'smelter', name: 'Железный слиток', cost: { iron_ore: 2 } },
+    { id: 'gold_ingot', building: 'smelter', name: 'Золотой слиток', cost: { gold_ore: 2 } }
   ],
-  food: { bread: 40, fried_eggs: 35, berry_pie: 70, butter: 20, fish: 25, carrot: 15, apple: 10, berries: 8, milk: 15 }
+  food: { bread: 40, fried_eggs: 35, berry_pie: 70, strawberry_pie: 75, potato_bread: 50, butter: 20, fish: 25, dried_fish: 45, carrot: 15, apple: 10, berries: 8, milk: 15, cheese: 40, corn: 15, potato: 10, strawberry: 12 }
 };
 
 /* ==========================================
@@ -421,7 +371,6 @@ const UI = {
     if (!Game.state) return;
     const S = Game.state;
     
-    // Статы
     document.getElementById('ui-day').textContent = S.day;
     document.getElementById('ui-energy').textContent = S.energy;
     document.getElementById('ui-hp').textContent = S.hp;
@@ -445,7 +394,6 @@ const UI = {
     const text = document.getElementById('quest-text');
     const icon = document.getElementById('quest-icon');
     
-    // Простая система квестов
     let q = "";
     if (Game.getTotalItems() === 0 && Game.state.day === 1) {
       q = "Соберите ресурсы или посадите первые семена пшеницы.";
@@ -453,8 +401,11 @@ const UI = {
     } else if (!Game.state.tools.axe && !Game.state.tools.rod) {
       q = "Скрафтите базовый инструмент (Топор или Удочку).";
       icon.textContent = "🔨";
+    } else if (!Game.state.buildings.sawmill) {
+      q = "Постройте Лесопилку на Карте (всего 200 золота).";
+      icon.textContent = "🪚";
     } else if (!Game.state.buildings.bakery) {
-      q = "Накопите 500 золота и постройте Пекарню на Карте.";
+      q = "Накопите золото и постройте Пекарню.";
       icon.textContent = "🏭";
     } else {
       board.style.display = 'none';
@@ -466,7 +417,6 @@ const UI = {
 
   renderFarm() {
     const S = Game.state;
-    // Грядки
     document.getElementById('farm-grid').innerHTML = S.plots.map((p, i) => {
       if (p.locked) return `<div class="plot locked"><div style="font-size:24px; margin-bottom:5px;">🔒</div><button class="gold" onclick="Game.buyPlot(${i})" style="font-size:10px; padding:4px;">${Game.PLOT_PRICE}💰</button></div>`;
       if (!p.crop) {
@@ -489,7 +439,6 @@ const UI = {
         <div style="font-size:10px; color:#aaa;">${c.days - p.days} дн.</div></div>`;
     }).join('');
 
-    // Животные
     const grid = document.getElementById('animal-grid');
     if (!S.animals.length) {
       grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#aaa; font-size:12px;">Животных нет.</div>';
@@ -527,7 +476,7 @@ const UI = {
 
   renderMap() {
     const S = Game.state;
-    let html = DB.buildings.map(b => {
+    document.getElementById('map-list').innerHTML = DB.buildings.map(b => {
       const has = S.buildings[b.id];
       return `<div class="list-row">
         <div class="list-info"><div class="list-title">${b.name}</div><div class="list-sub">${b.desc}</div></div>
@@ -535,8 +484,7 @@ const UI = {
       </div>`;
     }).join('');
 
-    html += '<h4 style="margin-top:20px;">Производство</h4>';
-    html += DB.recipes.map(r => {
+    document.getElementById('production-list').innerHTML = DB.recipes.map(r => {
       if (!S.buildings[r.building]) return '';
       let can = true, costStr = '';
       for(let k in r.cost) {
@@ -544,30 +492,32 @@ const UI = {
         if((S.inv[k]||0) < r.cost[k]) can = false;
       }
       return `<div class="list-row">
-        <div class="list-info"><div class="list-title">${r.name}</div><div class="list-sub">${costStr}</div></div>
+        <div class="list-info"><div class="list-title">${DB.items[r.id]} ${r.name}</div><div class="list-sub">${costStr}</div></div>
         <button class="green" onclick="Game.processRecipe('${r.id}')" ${!can?'disabled':''}>Сделать</button>
       </div>`;
     }).join('');
-
-    document.getElementById('map-list').innerHTML = html;
   },
 
   renderShop() {
     const S = Game.state;
-    // Покупка семян
-    let buyHtml = ['seeds_wheat', 'seeds_carrot', 'seeds_pumpkin'].map(k => {
-      const price = DB.prices[k];
-      return `<div class="list-row">
-        <div class="list-info"><div class="list-title">${DB.items[k]} ${k.replace('seeds_','')}</div></div>
+    
+    // Покупка ВСЕХ семян
+    let buyHtml = '';
+    for (let k in DB.crops) {
+      const seedId = DB.crops[k].seed;
+      const price = DB.prices[seedId];
+      if (!price) continue;
+      buyHtml += `<div class="list-row">
+        <div class="list-info"><div class="list-title">${DB.items[seedId]} Семена ${DB.crops[k].name.toLowerCase()}</div></div>
         <div class="list-price">${price}💰</div>
-        <button class="gold" onclick="Game.buyItem('${k}')" ${S.gold<price?'disabled':''}>Купить</button>
+        <button class="gold" onclick="Game.buyItem('${seedId}')" ${S.gold<price?'disabled':''}>Купить</button>
       </div>`;
-    }).join('');
+    }
 
-    // Продажа (только то, что есть)
+    // Продажа (БЕЗ СЕМЯН)
     let sellHtml = '';
     for(let k in S.inv) {
-      if(S.inv[k] > 0 && DB.prices[k]) {
+      if(S.inv[k] > 0 && DB.prices[k] && !k.startsWith('seeds_')) {
         sellHtml += `<div class="list-row">
           <div class="list-info"><div class="list-title">${DB.items[k]} ${k}</div></div>
           <div class="list-price">${DB.prices[k]}💰</div>
@@ -642,15 +592,10 @@ const Game = {
     if (saved) {
       try {
         this.state = JSON.parse(saved);
-        // Миграция старых сохранений
         if (!this.state.buildings) this.state.buildings = {};
         if (!this.state.animals) this.state.animals = [];
-      } catch(e) {
-        this.newGame();
-      }
-    } else {
-      this.newGame();
-    }
+      } catch(e) { this.newGame(); }
+    } else { this.newGame(); }
     UI.update();
     this.save();
   },
@@ -662,24 +607,16 @@ const Game = {
 
   newGame() {
     this.state = {
-      day: 1, energy: 12, hp: 100, hunger: 100, gold: 50, // Старт 50 золота
-      inv: { seeds_wheat: 3, wood: 0, stone: 0 }, // Только базовые семена
-      tools: {},
-      buildings: {},
-      barnLevel: 0,
-      animals: [],
-      plots: Array.from({length: 10}, (_, i) => ({ crop: null, days: 0, locked: i > 0 })) // Только 1 грядка
+      day: 1, energy: 12, hp: 100, hunger: 100, gold: 50,
+      inv: { seeds_wheat: 3, wood: 0, stone: 0 },
+      tools: {}, buildings: {}, barnLevel: 0, animals: [],
+      plots: Array.from({length: 10}, (_, i) => ({ crop: null, days: 0, locked: i > 0 }))
     };
     UI.toast("Добро пожаловать на хутор!");
   },
 
-  getTotalItems() {
-    return Object.values(this.state.inv).reduce((a, b) => a + b, 0);
-  },
-  
-  getBarnCapacity() {
-    return 50 + (this.state.barnLevel * 10);
-  },
+  getTotalItems() { return Object.values(this.state.inv).reduce((a, b) => a + b, 0); },
+  getBarnCapacity() { return 50 + (this.state.barnLevel * 10); },
 
   doAction(type, e) {
     const S = this.state;
@@ -698,8 +635,8 @@ const Game = {
     } 
     else if (type === 'mine') {
       addInv('stone', S.tools.iron_pick ? 2 : 1);
-      if (Math.random() < 0.05) addInv('iron_ore', 1); // 5% шанс
-      if (Math.random() < 0.02) addInv('gold_ore', 1); // 2% шанс
+      if (Math.random() < 0.05) addInv('iron_ore', 1);
+      if (Math.random() < 0.02) addInv('gold_ore', 1);
     }
     else if (type === 'forage') {
       if (Math.random() < 0.5) addInv('berries', 2);
@@ -713,13 +650,10 @@ const Game = {
     S.energy -= 1;
     S.hunger = Math.max(0, S.hunger - 1);
     
-    // Визуальный эффект
     if (e) {
       const rect = e.target.getBoundingClientRect();
       UI.floatText(msg, rect.left + rect.width/2 - 20, rect.top);
-    } else {
-      UI.toast(msg);
-    }
+    } else UI.toast(msg);
     
     this.save();
     UI.update();
@@ -745,6 +679,13 @@ const Game = {
       S.energy--;
       const [item, qty] = c.yield;
       S.inv[item] = (S.inv[item] || 0) + qty;
+      
+      // Шанс получить семя обратно
+      if (Math.random() < 0.1) {
+        S.inv[c.seed] = (S.inv[c.seed] || 0) + 1;
+        UI.toast(`Бонус: семя ${c.name.toLowerCase()}!`);
+      }
+
       S.plots[i] = { crop: null, days: 0, locked: false };
       UI.toast(`Собрано: ${qty} ${DB.items[item]}`);
       this.save();
@@ -780,9 +721,7 @@ const Game = {
       this.state.animals[index].daysWithoutFood = 0;
       this.save();
       UI.update();
-    } else {
-      UI.toast("Нет пшеницы!");
-    }
+    } else UI.toast("Нет пшеницы!");
   },
 
   craft(id) {
@@ -832,6 +771,7 @@ const Game = {
   },
 
   sellItem(item) {
+    if (item.startsWith('seeds_')) return; // Запрет на продажу семян
     if (this.state.inv[item] > 0 && DB.prices[item]) {
       this.state.inv[item]--;
       this.state.gold += DB.prices[item];
@@ -864,10 +804,8 @@ const Game = {
   endDay() {
     const S = this.state;
     
-    // Рост
     S.plots.forEach(p => { if(p.crop) p.days++; });
     
-    // Животные
     for(let i = S.animals.length - 1; i >= 0; i--) {
       let a = S.animals[i];
       const data = DB.animals[a.type];
@@ -895,7 +833,7 @@ const Game = {
     }
 
     S.day++;
-    S.hunger -= 15; // Чуть жестче
+    S.hunger -= 15; 
     if (S.hunger <= 0) { S.hunger = 0; S.hp -= 20; UI.toast("Вы голодаете! -20 HP"); }
     
     if (S.hp <= 0) {
@@ -919,15 +857,7 @@ const Game = {
   }
 };
 
-/* ==========================================
-   ИНИЦИАЛИЗАЦИЯ
-   ========================================== */
-// Кнопка настроек (добавим её в header через JS для чистоты)
-const header = document.querySelector('header');
-header.innerHTML += `<button onclick="document.getElementById('modal-settings').classList.remove('hidden')" style="position:absolute; right:10px; top:10px; background:transparent; font-size:18px; padding:0;">⚙️</button>`;
-header.style.position = 'relative';
-
 Auth.init();
 </script>
 </body>
-  </html>
+</html>
