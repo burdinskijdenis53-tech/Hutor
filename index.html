@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Хутор Pro v5.0</title>
+<title>Хутор Pro v5.1</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1b2a1e">
 <style>
@@ -73,7 +73,6 @@
   .action-card:hover { background: var(--panel-hover); }
   .action-emoji { font-size: 30px; margin-bottom: 5px; }
   .action-title { font-weight: bold; font-size: 14px; margin-bottom: 5px; }
-  .action-desc { font-size: 11px; color: var(--text-muted); }
 
   /* Списки */
   .list-row { display: flex; align-items: center; background: var(--panel); padding: 10px 15px; border-radius: 10px; margin-bottom: 8px; border: 1px solid var(--border); }
@@ -82,9 +81,10 @@
   .list-sub { font-size: 11px; color: var(--text-muted); }
   .list-price { color: var(--gold); font-weight: bold; margin-right: 15px; }
 
-  /* Навигация */
-  .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--panel); border-top: 2px solid var(--border); display: flex; justify-content: space-around; padding: 8px 5px; z-index: 20; }
-  .nav-btn { background: none; box-shadow: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px; font-size: 10px; flex: 1; }
+  /* Навигация (теперь можно свайпать влево-вправо) */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--panel); border-top: 2px solid var(--border); display: flex; overflow-x: auto; padding: 8px 5px; z-index: 20; scrollbar-width: none; }
+  .bottom-nav::-webkit-scrollbar { display: none; }
+  .nav-btn { background: none; box-shadow: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 5px 10px; font-size: 10px; flex: 0 0 auto; min-width: 65px; }
   .nav-btn .icon { font-size: 20px; }
   .nav-btn.active { color: var(--green); transform: translateY(-2px); }
   #nav-events { color: var(--purple); }
@@ -114,7 +114,7 @@
 
 <div id="login-screen" class="modal-overlay">
   <div class="modal-box">
-    <h2 style="color:var(--green); margin-bottom:10px;">Хутор Pro v5.0</h2>
+    <h2 style="color:var(--green); margin-bottom:10px;">Хутор Pro v5.1</h2>
     <p style="color:var(--text-muted); font-size:13px; margin-bottom:20px;">Введите имя для сохранения прогресса, или играйте как гость.</p>
     <input type="text" id="username-input" placeholder="Ваше имя" maxlength="12">
     <button class="gold" style="width:100%; margin-bottom:10px;" onclick="Auth.login(false)">Войти в аккаунт</button>
@@ -127,7 +127,7 @@
 
 <div id="app" style="display:none; height:100%; flex-direction:column;">
   <header>
-    <div class="version-tag">v5.0 PRO</div>
+    <div class="version-tag">v5.1 PRO</div>
     <button id="settings-btn" onclick="document.getElementById('modal-settings').classList.remove('hidden')">⚙️</button>
     <div class="stat-box"><div class="stat-label">День</div><div class="stat-value" id="ui-day">1</div></div>
     <div class="stat-box"><div class="stat-label">⚡ Энергия</div><div class="stat-value" id="ui-energy">12</div><div class="progress-bar"><div class="progress-fill" id="bar-energy" style="background:var(--green); width:100%"></div></div></div>
@@ -161,6 +161,13 @@
     <div class="tab-panel" id="tab-map"><h4>🗺️ Постройки</h4><div id="map-list"></div><h4 style="margin-top:20px;">🏭 Производство</h4><div id="production-list"></div></div>
     <div class="tab-panel" id="tab-shop"><div class="list-row" style="justify-content:center; font-size:12px; color:var(--gold);">🛒 Торговец</div><h4>Купить</h4><div id="shop-buy-list"></div><h4 style="margin-top:20px;">Продать</h4><div id="shop-sell-list"></div></div>
     <div class="tab-panel" id="tab-events"><h4 style="color:var(--purple);">🎪 Календарь</h4><div id="events-list"></div></div>
+    
+    <!-- НОВАЯ ВКЛАДКА ДОСТИЖЕНИЙ -->
+    <div class="tab-panel" id="tab-ach">
+      <h4>🏆 Достижения</h4>
+      <div id="ach-list"></div>
+    </div>
+
     <div class="tab-panel" id="tab-inv"><div class="list-row" style="border-color:var(--gold);"><div class="list-info"><div class="list-title">Склад (Амбар)</div><div class="list-sub" id="barn-capacity-text">0 / 50</div></div><button class="gold" id="barn-upgrade-btn" onclick="Game.upgradeBarn()">Улучшить</button></div><div id="inventory-list" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:15px;"></div></div>
   </main>
 
@@ -171,6 +178,7 @@
     <button class="nav-btn" onclick="UI.switchTab('map')"><span class="icon">🗺️</span>Карта</button>
     <button class="nav-btn" onclick="UI.switchTab('shop')"><span class="icon">🛒</span>Магазин</button>
     <button class="nav-btn" id="nav-events" style="display:none;" onclick="UI.switchTab('events')"><span class="icon">🎪</span>Ивенты</button>
+    <button class="nav-btn" onclick="UI.switchTab('ach')"><span class="icon">🏆</span>Награды</button>
     <button class="nav-btn" onclick="UI.switchTab('inv')"><span class="icon">🎒</span>Амбар</button>
   </nav>
 </div>
@@ -188,9 +196,9 @@
 </div>
 
 <script>
-// ЖЕСТКИЙ СБРОС И ОЧИСТКА КЭША БРАУЗЕРА
+// ЖЕСТКИЙ СБРОС
 function HardReset() {
-  if (confirm("Это удалит ВСЕ сохранения и кэш. Продолжить?")) {
+  if (confirm("Это удалит ВСЕ сохранения. Продолжить?")) {
     localStorage.clear();
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.getRegistrations().then(function(registrations) {
@@ -200,20 +208,14 @@ function HardReset() {
     location.reload(true);
   }
 }
-
-// АВАРИЙНЫЙ СБРОС ЧЕРЕЗ ССЫЛКУ
 if (window.location.href.includes('reset=true')) {
     localStorage.clear();
     alert('Игра сброшена! Сейчас перезагрузим страницу.');
     window.location.href = window.location.pathname; 
 }
-
-// Отключаем старый Service Worker при загрузке
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.getRegistrations().then(function(registrations) {
-    for(let registration of registrations) {
-      registration.unregister();
-    } 
+    for(let registration of registrations) { registration.unregister(); } 
   });
 }
 
@@ -235,6 +237,17 @@ const DB = {
     new_year: { name: '🎄 Новый год', desc: 'Олени', priceMultiplier: 2, start: { month: 12, day: 25 }, end: { month: 1, day: 10 }, crops: { snowberry: { name: 'Снежная ягода', seed: 'seeds_snowberry', days: 2, yield: ['snowberry', 2], emoji: '❄️' } }, animals: { deer: { name: 'Северный олень', emoji: '🦌', price: 600, product: 'gift', interval: 2 } }, items: { snowberry: '❄️', gift: '🎁', seeds_snowberry: '❄️' } }
   }
 };
+
+/* Достижения */
+const ACHIEVEMENTS = [
+  { id: 'first_harvest', name: 'Первый урожай', icon: '🌾', desc: 'Собрать 5 культур', reward: 50, check: s => (s.stats.cropsHarvested || 0) >= 5 },
+  { id: 'rich_man', name: 'Богач', icon: '💰', desc: 'Накопить 1000 золота', reward: 200, check: s => s.gold >= 1000 },
+  { id: 'animal_friend', name: 'Друзья животных', icon: '🐾', desc: 'Купить 3 животных', reward: 100, check: s => (s.stats.animalsBought || 0) >= 3 },
+  { id: 'builder', name: 'Строитель', icon: '🏗️', desc: 'Построить 1 здание на карте', reward: 150, check: s => Object.values(s.buildings || {}).filter(Boolean).length >= 1 },
+  { id: 'farmer', name: 'Мастер-фермер', icon: '🚜', desc: 'Собрать 100 культур', reward: 500, check: s => (s.stats.cropsHarvested || 0) >= 100 },
+  { id: 'survivor', name: 'Выживший', icon: '🌅', desc: 'Прожить 10 дней', reward: 150, check: s => s.day >= 10 },
+  { id: 'event_master', name: 'Праздничный', icon: '🎪', desc: 'Завершить любой ивент', reward: 250, check: s => (s.stats.eventsCompleted || 0) >= 1 }
+];
 
 /* Читы */
 const Cheats = {
@@ -317,6 +330,7 @@ const UI = {
       this.renderShop();
       this.renderInv();
       this.renderEvents();
+      this.renderAchievements();
     } catch(e) {
       console.error("Ошибка UI:", e);
     }
@@ -424,6 +438,22 @@ const UI = {
     }
     document.getElementById('events-list').innerHTML = html;
   },
+  renderAchievements() {
+    const container = document.getElementById('ach-list');
+    if (!container) return;
+    let html = '';
+    ACHIEVEMENTS.forEach(a => {
+      const done = Game.state.achievements && Game.state.achievements[a.id];
+      html += `<div class="list-row" style="border-color: ${done ? 'var(--green)' : 'var(--border)'}; opacity: ${done ? '0.7' : '1'};">
+        <div class="list-info">
+          <div class="list-title" style="color: ${done ? 'var(--green)' : 'var(--text)'};">${done ? '✅' : a.icon} ${a.name}</div>
+          <div class="list-sub">${a.desc}</div>
+        </div>
+        <div class="list-price" style="color: ${done ? 'var(--green)' : 'var(--gold)'};">${done ? 'Получено' : '+' + a.reward + ' 💰'}</div>
+      </div>`;
+    });
+    container.innerHTML = html;
+  },
   renderInv() {
     const S = Game.state, total = Game.getTotalItems(), cap = Game.getBarnCapacity();
     document.getElementById('barn-capacity-text').textContent = `${total} / ${cap} (Занято)`;
@@ -466,6 +496,14 @@ const Game = {
         if (this.state.activeEvent && !DB.events[this.state.activeEvent]) this.state.activeEvent = null;
         if (typeof this.state.isEventForced === 'undefined') this.state.isEventForced = false;
         if (!this.state.barnLevel) this.state.barnLevel = 0;
+        
+        // Миграция для старых сохранений
+        if (!this.state.achievements) this.state.achievements = {};
+        if (!this.state.stats) this.state.stats = {};
+        if (this.state.stats.cropsHarvested === undefined) this.state.stats.cropsHarvested = 0;
+        if (this.state.stats.animalsBought === undefined) this.state.stats.animalsBought = 0;
+        if (this.state.stats.eventsCompleted === undefined) this.state.stats.eventsCompleted = 0;
+        
       } catch(e) { 
         console.warn("Сохранение повреждено, создаем новое", e);
         localStorage.removeItem(key); this.newGame(); 
@@ -476,8 +514,32 @@ const Game = {
   },
   save() { localStorage.setItem(`hutor_save_${Auth.user.name}`, JSON.stringify(this.state)); },
   newGame() {
-    this.state = { day: 1, energy: 12, hp: 100, hunger: 100, gold: 50, inv: { seeds_wheat: 3, wood: 0, stone: 0 }, tools: {}, buildings: {}, barnLevel: 0, animals: [], plots: Array.from({length: 10}, (_, i) => ({ crop: null, days: 0, locked: i > 0 })), activeEvent: null, isEventForced: false };
+    this.state = { 
+      day: 1, energy: 12, hp: 100, hunger: 100, gold: 50, 
+      inv: { seeds_wheat: 3, wood: 0, stone: 0 }, 
+      tools: {}, buildings: {}, barnLevel: 0, animals: [], 
+      plots: Array.from({length: 10}, (_, i) => ({ crop: null, days: 0, locked: i > 0 })), 
+      activeEvent: null, isEventForced: false,
+      achievements: {},
+      stats: { cropsHarvested: 0, animalsBought: 0, eventsCompleted: 0 }
+    };
     UI.toast("Новая игра начата!");
+    this.checkAchievements();
+  },
+  checkAchievements() {
+    let newUnlock = false;
+    ACHIEVEMENTS.forEach(a => {
+      if (!this.state.achievements[a.id] && a.check(this.state)) {
+        this.state.achievements[a.id] = true;
+        this.state.gold += a.reward;
+        UI.toast(`🏆 Достижение: ${a.name}! +${a.reward} 💰`);
+        newUnlock = true;
+      }
+    });
+    if (newUnlock) {
+      this.save();
+      UI.update();
+    }
   },
   checkAutoEvent() {
     if (this.state.isEventForced) return;
@@ -508,7 +570,13 @@ const Game = {
     }
     for(let i = S.animals.length - 1; i >= 0; i--) { if (ev.animals[S.animals[i].type]) { gold += 100 * ev.priceMultiplier; S.animals.splice(i, 1); items++; } }
     S.gold += gold; S.activeEvent = null; S.isEventForced = false;
-    if (items > 0) UI.toast(`Ликвидация: ${items} шт. → +${gold} 💰`);
+    
+    if (items > 0) {
+      UI.toast(`Ликвидация: ${items} шт. → +${gold} 💰`);
+      S.stats.eventsCompleted = (S.stats.eventsCompleted || 0) + 1;
+      this.checkAchievements();
+    }
+    
     this.save(); UI.update();
   },
   getTotalItems() { return Object.values(this.state.inv).reduce((a, b) => a + b, 0); },
@@ -539,13 +607,28 @@ const Game = {
       if (!this.cheats.godMode) S.energy--;
       const [item, qty] = c.yield; S.inv[item] = (S.inv[item] || 0) + qty;
       if (Math.random() < 0.1) S.inv[c.seed] = (S.inv[c.seed] || 0) + 1;
-      S.plots[i] = { crop: null, days: 0, locked: false }; UI.toast(`Собрано: ${qty} ${DB.items[item] || '📦'}`); this.save(); UI.update();
+      S.plots[i] = { crop: null, days: 0, locked: false }; UI.toast(`Собрано: ${qty} ${DB.items[item] || '📦'}`); 
+      
+      S.stats.cropsHarvested = (S.stats.cropsHarvested || 0) + qty;
+      this.checkAchievements();
+      
+      this.save(); UI.update();
     }
   },
   buyPlot(i) { if (this.state.gold >= this.PLOT_PRICE) { this.state.gold -= this.PLOT_PRICE; this.state.plots[i].locked = false; this.save(); UI.update(); } },
   buyAnimal(type) {
     const a = { ...DB.animals, ...(this.state.activeEvent ? DB.events[this.state.activeEvent].animals : {}) }[type];
-    if (this.state.gold >= a.price) { this.state.gold -= a.price; this.state.animals.push({ type, fed: false, daysWithoutFood: 0, daysSinceProduct: 0 }); UI.toast(`Куплена ${a.name}!`); document.getElementById('modal-animal').classList.add('hidden'); this.save(); UI.update(); }
+    if (this.state.gold >= a.price) { 
+      this.state.gold -= a.price; 
+      this.state.animals.push({ type, fed: false, daysWithoutFood: 0, daysSinceProduct: 0 }); 
+      UI.toast(`Куплена ${a.name}!`); 
+      document.getElementById('modal-animal').classList.add('hidden'); 
+      
+      this.state.stats.animalsBought = (this.state.stats.animalsBought || 0) + 1;
+      this.checkAchievements();
+      
+      this.save(); UI.update(); 
+    }
   },
   feed(index) { if (this.state.inv.wheat > 0) { this.state.inv.wheat--; this.state.animals[index].fed = true; this.state.animals[index].daysWithoutFood = 0; this.save(); UI.update(); } else UI.toast("Нет пшеницы!"); },
   craft(id) {
@@ -555,7 +638,13 @@ const Game = {
   },
   buyBuilding(id) {
     const b = DB.buildings.find(x => x.id === id);
-    if (this.state.gold >= b.price && !this.state.buildings[id]) { this.state.gold -= b.price; this.state.buildings[id] = true; UI.toast(`Построено: ${b.name}`); this.save(); UI.update(); }
+    if (this.state.gold >= b.price && !this.state.buildings[id]) { 
+      this.state.gold -= b.price; 
+      this.state.buildings[id] = true; 
+      UI.toast(`Построено: ${b.name}`); 
+      this.checkAchievements();
+      this.save(); UI.update(); 
+    }
   },
   processRecipe(id) {
     const r = DB.recipes.find(x => x.id === id); let can = true;
@@ -571,7 +660,7 @@ const Game = {
     if (item.startsWith('seeds_')) return;
     let price = DB.prices[item];
     if (this.state.activeEvent && DB.events[this.state.activeEvent]) { const ev = DB.events[this.state.activeEvent]; for(let k in ev.crops) if(ev.crops[k].yield[0] === item) price = 60 * ev.priceMultiplier; if(ev.items[item]) price = 50 * ev.priceMultiplier; }
-    if (this.state.inv[item] > 0 && price) { this.state.inv[item]--; this.state.gold += price; this.save(); UI.update(); }
+    if (this.state.inv[item] > 0 && price) { this.state.inv[item]--; this.state.gold += price; this.checkAchievements(); this.save(); UI.update(); }
   },
   eat(item) { if (this.state.inv[item] > 0 && DB.food[item]) { this.state.inv[item]--; this.state.hunger = Math.min(100, this.state.hunger + DB.food[item]); this.save(); UI.update(); } },
   upgradeBarn() { if (this.state.barnLevel >= 10) return; const cost = 300 + (this.state.barnLevel * 200); if (this.state.gold >= cost) { this.state.gold -= cost; this.state.barnLevel++; this.save(); UI.update(); } },
@@ -588,7 +677,7 @@ const Game = {
     }
     S.day++;
     if (!this.cheats.godMode) { S.hunger -= 15; if (S.hunger <= 0) { S.hunger = 0; S.hp -= 20; UI.toast("Голод! -20 HP"); } if (S.hp <= 0) { UI.toast("💀 Вы умерли."); this.newGame(); } else S.energy = 12; }
-    this.checkAutoEvent(); this.save(); UI.update();
+    this.checkAutoEvent(); this.checkAchievements(); this.save(); UI.update();
   },
   reset() { if(confirm("Удалить прогресс?")) { this.newGame(); this.save(); UI.update(); document.getElementById('modal-settings').classList.add('hidden'); } }
 };
@@ -596,4 +685,4 @@ const Game = {
 window.onload = () => { Auth.init(); };
 </script>
 </body>
-        </html>
+                                           </html>
