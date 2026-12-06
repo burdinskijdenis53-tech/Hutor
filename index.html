@@ -14,7 +14,7 @@
     --bg: #0f1711; --panel: #1a241c; --panel-hover: #223024;
     --border: #2e4032; --text: #e8ede8; --text-muted: #8a9c8f;
     --green: #7cb342; --green-hover: #8bc34a; 
-    --gold: #ffca28; --red: #ef5350; --blue: #42a5f5;
+    --gold: #ffca28; --red: #ef5350; --blue: #42a5f5; --purple: #ab47bc;
     --soil: #3e2723; --wood: #5d4037;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -26,6 +26,7 @@
   .stat-box { text-align: center; }
   .stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
   .stat-value { font-size: 16px; font-weight: bold; margin-top: 2px; }
+  .stat-value.infinite { color: var(--blue); font-size: 20px; text-shadow: 0 0 10px rgba(66,165,245,0.8); }
   .progress-bar { height: 4px; background: #000; border-radius: 2px; margin-top: 4px; overflow: hidden; }
   .progress-fill { height: 100%; transition: width 0.3s ease; }
   #settings-btn { position: absolute; right: 10px; top: 10px; background: transparent; font-size: 18px; padding: 0; box-shadow: none; }
@@ -67,6 +68,7 @@
   button.ghost { background: var(--panel); border: 1px solid var(--border); color: var(--text); }
   button.gold { background: var(--gold); color: #333; }
   button.red { background: var(--red); }
+  button.purple { background: var(--purple); }
 
   .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .action-card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 15px; text-align: center; cursor: pointer; transition: background 0.2s; }
@@ -87,6 +89,8 @@
   .nav-btn { background: none; box-shadow: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 5px; font-size: 10px; flex: 1; }
   .nav-btn .icon { font-size: 20px; }
   .nav-btn.active { color: var(--green); transform: translateY(-2px); }
+  #nav-events { color: var(--purple); }
+  #nav-events.active { color: var(--purple); }
 
   /* --- ЭФФЕКТЫ --- */
   .floating-text { position: fixed; pointer-events: none; font-weight: bold; font-size: 16px; color: var(--gold); text-shadow: 0 2px 4px #000; z-index: 999; animation: floatUp 1s ease-out forwards; }
@@ -98,8 +102,15 @@
   /* --- МОДАЛЬНЫЕ ОКНА --- */
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 200; display: flex; justify-content: center; align-items: center; padding: 20px; backdrop-filter: blur(4px); }
   .modal-overlay.hidden { display: none; }
-  .modal-box { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 25px; width: 100%; max-width: 400px; text-align: center; }
+  .modal-box { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 25px; width: 100%; max-width: 400px; text-align: center; max-height: 90vh; overflow-y: auto; }
   .modal-box input { width: 100%; padding: 12px; margin-bottom: 15px; background: var(--bg); border: 1px solid var(--border); color: white; border-radius: 8px; outline: none; text-align: center; font-size: 16px; }
+
+  /* --- ИВЕНТЫ --- */
+  .event-card { background: linear-gradient(135deg, #2a1b3d, #1a241c); border: 1px solid var(--purple); border-radius: 12px; padding: 15px; margin-bottom: 10px; cursor: pointer; transition: transform 0.2s; }
+  .event-card:hover { transform: scale(1.02); }
+  .event-title { font-size: 16px; font-weight: bold; color: #e1bee7; margin-bottom: 5px; }
+  .event-desc { font-size: 12px; color: #b39ddb; }
+  .event-active { border-color: var(--gold); box-shadow: 0 0 15px rgba(255,202,40,0.4); }
 </style>
 </head>
 <body>
@@ -172,7 +183,7 @@
       <div id="craft-list"></div>
     </div>
 
-    <!-- КАРТА (ЗДАНИЯ) -->
+    <!-- КАРТА -->
     <div class="tab-panel" id="tab-map">
       <h4>🗺️ Постройки</h4>
       <div id="map-list"></div>
@@ -183,12 +194,16 @@
     <!-- МАГАЗИН -->
     <div class="tab-panel" id="tab-shop">
       <div class="list-row" style="justify-content:center; font-size:12px; color:var(--gold);">🛒 Торговец</div>
-      
       <h4>Купить семена</h4>
       <div id="shop-buy-list"></div>
-      
       <h4 style="margin-top:20px;">Продать</h4>
       <div id="shop-sell-list"></div>
+    </div>
+
+    <!-- ИВЕНТЫ -->
+    <div class="tab-panel" id="tab-events">
+      <h4 style="color:var(--purple);">🎪 Доступные события</h4>
+      <div id="events-list"></div>
     </div>
 
     <!-- АМБАР -->
@@ -210,6 +225,7 @@
     <button class="nav-btn" onclick="UI.switchTab('craft')"><span class="icon">🔨</span>Крафт</button>
     <button class="nav-btn" onclick="UI.switchTab('map')"><span class="icon">🗺️</span>Карта</button>
     <button class="nav-btn" onclick="UI.switchTab('shop')"><span class="icon">🛒</span>Магазин</button>
+    <button class="nav-btn" id="nav-events" style="display:none;" onclick="UI.switchTab('events')"><span class="icon">🎪</span>Ивенты</button>
     <button class="nav-btn" onclick="UI.switchTab('inv')"><span class="icon">🎒</span>Амбар</button>
   </nav>
 </div>
@@ -226,6 +242,13 @@
   <div class="modal-box">
     <h3 style="margin-bottom:15px;">Настройки</h3>
     <p style="font-size:14px; margin-bottom:20px;">Профиль: <b id="ui-profile-name" style="color:var(--gold)"></b></p>
+    
+    <div style="background:#111; padding:10px; border-radius:8px; margin-bottom:15px;">
+      <p style="font-size:11px; color:#666; margin-bottom:5px;">Секретный код</p>
+      <input type="text" id="cheat-input" placeholder="Введите код..." style="margin-bottom:5px; padding:8px; font-size:14px;">
+      <button class="purple" style="width:100%; padding:8px; font-size:12px;" onclick="Cheats.activate(document.getElementById('cheat-input').value)">Активировать</button>
+    </div>
+
     <button class="red" style="width:100%; margin-bottom:10px;" onclick="Auth.logout()">Сменить профиль</button>
     <button class="ghost" style="width:100%; margin-bottom:10px;" onclick="document.getElementById('modal-settings').classList.add('hidden')">Продолжить игру</button>
     <button class="red" style="width:100%; background:transparent; border:1px solid var(--red);" onclick="Game.reset()">Начать заново</button>
@@ -298,11 +321,71 @@ const DB = {
     { id: 'iron_ingot', building: 'smelter', name: 'Железный слиток', cost: { iron_ore: 2 } },
     { id: 'gold_ingot', building: 'smelter', name: 'Золотой слиток', cost: { gold_ore: 2 } }
   ],
-  food: { bread: 40, fried_eggs: 35, berry_pie: 70, strawberry_pie: 75, potato_bread: 50, butter: 20, fish: 25, dried_fish: 45, carrot: 15, apple: 10, berries: 8, milk: 15, cheese: 40, corn: 15, potato: 10, strawberry: 12 }
+  food: { bread: 40, fried_eggs: 35, berry_pie: 70, strawberry_pie: 75, potato_bread: 50, butter: 20, fish: 25, dried_fish: 45, carrot: 15, apple: 10, berries: 8, milk: 15, cheese: 40, corn: 15, potato: 10, strawberry: 12 },
+  
+  // --- ДАННЫЕ ДЛЯ ИВЕНТОВ ---
+  events: {
+    halloween: {
+      name: '🎃 Хэллоуин',
+      desc: 'Жуткие растения и ночные создания.',
+      priceMultiplier: 2,
+      crops: { hell_pumpkin: { name: 'Адская тыква', seed: 'seeds_hell_pumpkin', days: 3, yield: ['hell_pumpkin', 1], emoji: '👹' } },
+      animals: { bat: { name: 'Летучая мышь', emoji: '🦇', price: 500, product: 'candy', interval: 1 } },
+      items: { hell_pumpkin: '👹', candy: '🍬', seeds_hell_pumpkin: '👹' }
+    },
+    new_year: {
+      name: '🎄 Новый год',
+      desc: 'Волшебные растения и северные животные.',
+      priceMultiplier: 2,
+      crops: { snowberry: { name: 'Снежная ягода', seed: 'seeds_snowberry', days: 2, yield: ['snowberry', 2], emoji: '❄️' } },
+      animals: { deer: { name: 'Северный олень', emoji: '🦌', price: 600, product: 'gift', interval: 2 } },
+      items: { snowberry: '❄️', gift: '🎁', seeds_snowberry: '❄️' }
+    },
+    space: {
+      name: '🚀 Космос',
+      desc: 'Инопланетная флора и фауна.',
+      priceMultiplier: 3,
+      crops: { star_flower: { name: 'Звёздный цветок', seed: 'seeds_star_flower', days: 4, yield: ['star_flower', 1], emoji: '🌟' } },
+      animals: { space_cow: { name: 'Космическая корова', emoji: '👽', price: 800, product: 'star_milk', interval: 2 } },
+      items: { star_flower: '🌟', star_milk: '🥛', seeds_star_flower: '🌟' }
+    }
+  }
 };
 
 /* ==========================================
-   СИСТЕМА АККАУНТОВ (AUTH)
+   СИСТЕМА ЧИТОВ
+   ========================================== */
+const Cheats = {
+  activate(code) {
+    if (code === 'DenisPlay53') {
+      Game.cheats.godMode = !Game.cheats.godMode;
+      UI.toast(Game.cheats.godMode ? '👑 Режим Бога ВКЛЮЧЕН' : 'Режим Бога ВЫКЛЮЧЕН');
+    } 
+    else if (code === 'Airma22876') {
+      Game.cheats.events = true;
+      document.getElementById('nav-events').style.display = 'flex';
+      UI.toast('🎪 Ивенты РАЗБЛОКИРОВАНЫ');
+    } 
+    else if (code === 'Werty') {
+      Game.cheats.events = false;
+      document.getElementById('nav-events').style.display = 'none';
+      if (Game.state.activeEvent) {
+        Game.stopEvent();
+      }
+      UI.toast('Ивенты ОТКЛЮЧЕНЫ. Предметы проданы.');
+    } 
+    else {
+      UI.toast('Неверный код');
+      return;
+    }
+    document.getElementById('cheat-input').value = '';
+    Game.save();
+    UI.update();
+  }
+};
+
+/* ==========================================
+   СИСТЕМА АККАУНТОВ
    ========================================== */
 const Auth = {
   user: null,
@@ -371,15 +454,32 @@ const UI = {
     if (!Game.state) return;
     const S = Game.state;
     
+    // Обновление статов (с учетом режима Бога)
     document.getElementById('ui-day').textContent = S.day;
-    document.getElementById('ui-energy').textContent = S.energy;
-    document.getElementById('ui-hp').textContent = S.hp;
-    document.getElementById('ui-hunger').textContent = S.hunger;
-    document.getElementById('ui-gold').textContent = S.gold;
     
-    document.getElementById('bar-energy').style.width = (S.energy / 12 * 100) + '%';
-    document.getElementById('bar-hp').style.width = (S.hp / 100 * 100) + '%';
-    document.getElementById('bar-hunger').style.width = (S.hunger / 100 * 100) + '%';
+    if (Game.cheats.godMode) {
+      ['ui-energy', 'ui-hp', 'ui-hunger'].forEach(id => {
+        const el = document.getElementById(id);
+        el.textContent = '∞';
+        el.classList.add('infinite');
+      });
+      document.getElementById('bar-energy').style.width = '100%';
+      document.getElementById('bar-hp').style.width = '100%';
+      document.getElementById('bar-hunger').style.width = '100%';
+    } else {
+      ['ui-energy', 'ui-hp', 'ui-hunger'].forEach(id => {
+        document.getElementById(id).classList.remove('infinite');
+      });
+      document.getElementById('ui-energy').textContent = S.energy;
+      document.getElementById('ui-hp').textContent = S.hp;
+      document.getElementById('ui-hunger').textContent = S.hunger;
+      
+      document.getElementById('bar-energy').style.width = (S.energy / 12 * 100) + '%';
+      document.getElementById('bar-hp').style.width = (S.hp / 100 * 100) + '%';
+      document.getElementById('bar-hunger').style.width = (S.hunger / 100 * 100) + '%';
+    }
+    
+    document.getElementById('ui-gold').textContent = S.gold;
 
     this.renderQuest();
     this.renderFarm();
@@ -387,6 +487,7 @@ const UI = {
     this.renderMap();
     this.renderShop();
     this.renderInv();
+    this.renderEvents();
   },
 
   renderQuest() {
@@ -417,18 +518,27 @@ const UI = {
 
   renderFarm() {
     const S = Game.state;
+    
+    // Собираем доступные культуры (базовые + ивентовые)
+    let availableCrops = { ...DB.crops };
+    if (S.activeEvent) {
+      availableCrops = { ...availableCrops, ...DB.events[S.activeEvent].crops };
+    }
+
     document.getElementById('farm-grid').innerHTML = S.plots.map((p, i) => {
       if (p.locked) return `<div class="plot locked"><div style="font-size:24px; margin-bottom:5px;">🔒</div><button class="gold" onclick="Game.buyPlot(${i})" style="font-size:10px; padding:4px;">${Game.PLOT_PRICE}💰</button></div>`;
       if (!p.crop) {
         let seeds = '';
-        for (let k in DB.crops) {
-          if ((S.inv[DB.crops[k].seed] || 0) > 0) {
-            seeds += `<button class="seed-btn" onclick="Game.plant(${i}, '${k}')">${DB.items[DB.crops[k].seed]}${S.inv[DB.crops[k].seed]}</button>`;
+        for (let k in availableCrops) {
+          if ((S.inv[availableCrops[k].seed] || 0) > 0) {
+            const emoji = DB.items[availableCrops[k].seed] || availableCrops[k].emoji;
+            seeds += `<button class="seed-btn" onclick="Game.plant(${i}, '${k}')">${emoji}${S.inv[availableCrops[k].seed]}</button>`;
           }
         }
         return `<div class="plot"><div class="plot-emoji">🟫</div><div class="plot-name">Пусто</div><div class="seed-actions">${seeds || 'Нет семян'}</div></div>`;
       }
-      const c = DB.crops[p.crop];
+      
+      const c = availableCrops[p.crop];
       const progress = Math.min(100, Math.round((p.days / c.days) * 100));
       if (p.days >= c.days) return `<div class="plot ready" onclick="Game.harvest(${i})"><div class="plot-emoji">${c.emoji}</div><div class="plot-name">Созрело!</div><button class="gold" style="padding:4px; font-size:11px;">Собрать</button></div>`;
       
@@ -444,7 +554,8 @@ const UI = {
       grid.innerHTML = '<div style="grid-column:1/-1; text-align:center; color:#aaa; font-size:12px;">Животных нет.</div>';
     } else {
       grid.innerHTML = S.animals.map((a, i) => {
-        const d = DB.animals[a.type];
+        const d = availableCrops[a.type] || DB.animals[a.type] || (S.activeEvent && DB.events[S.activeEvent].animals[a.type]);
+        if(!d) return '';
         const hungry = a.daysWithoutFood > 0;
         return `<div class="animal-card ${a.fed ? 'fed' : hungry ? 'hungry' : ''}">
           <div class="animal-emoji">${d.emoji}</div>
@@ -501,26 +612,55 @@ const UI = {
   renderShop() {
     const S = Game.state;
     
-    // Покупка ВСЕХ семян
+    let availableCrops = { ...DB.crops };
+    let availableAnimals = { ...DB.animals };
+    let activeItems = { ...DB.items };
+    let activePrices = { ...DB.prices };
+
+    if (S.activeEvent) {
+      const ev = DB.events[S.activeEvent];
+      availableCrops = { ...availableCrops, ...ev.crops };
+      availableAnimals = { ...availableAnimals, ...ev.animals };
+      activeItems = { ...activeItems, ...ev.items };
+      
+      // Установка цен на ивентовые товары (базовая цена * множитель)
+      for(let k in ev.items) {
+        if(!activePrices[k]) activePrices[k] = 50 * ev.priceMultiplier; 
+      }
+      for(let k in ev.crops) {
+        const seed = ev.crops[k].seed;
+        if(!activePrices[seed]) activePrices[seed] = 30 * ev.priceMultiplier;
+        const product = ev.crops[k].yield[0];
+        if(!activePrices[product]) activePrices[product] = 60 * ev.priceMultiplier;
+      }
+      for(let k in ev.animals) {
+        const product = ev.animals[k].product;
+        if(!activePrices[product]) activePrices[product] = 80 * ev.priceMultiplier;
+      }
+    }
+
+    // Покупка семян
     let buyHtml = '';
-    for (let k in DB.crops) {
-      const seedId = DB.crops[k].seed;
-      const price = DB.prices[seedId];
+    for (let k in availableCrops) {
+      const seedId = availableCrops[k].seed;
+      const price = activePrices[seedId];
       if (!price) continue;
+      const emoji = activeItems[seedId] || availableCrops[k].emoji;
       buyHtml += `<div class="list-row">
-        <div class="list-info"><div class="list-title">${DB.items[seedId]} Семена ${DB.crops[k].name.toLowerCase()}</div></div>
+        <div class="list-info"><div class="list-title">${emoji} Семена ${availableCrops[k].name.toLowerCase()}</div></div>
         <div class="list-price">${price}💰</div>
         <button class="gold" onclick="Game.buyItem('${seedId}')" ${S.gold<price?'disabled':''}>Купить</button>
       </div>`;
     }
 
-    // Продажа (БЕЗ СЕМЯН)
+    // Продажа
     let sellHtml = '';
     for(let k in S.inv) {
-      if(S.inv[k] > 0 && DB.prices[k] && !k.startsWith('seeds_')) {
+      if(S.inv[k] > 0 && activePrices[k] && !k.startsWith('seeds_')) {
+        const emoji = activeItems[k] || '📦';
         sellHtml += `<div class="list-row">
-          <div class="list-info"><div class="list-title">${DB.items[k]} ${k}</div></div>
-          <div class="list-price">${DB.prices[k]}💰</div>
+          <div class="list-info"><div class="list-title">${emoji} ${k}</div></div>
+          <div class="list-price">${activePrices[k]}💰</div>
           <button class="ghost" onclick="Game.sellItem('${k}')">Продать</button>
         </div>`;
       }
@@ -529,6 +669,23 @@ const UI = {
 
     document.getElementById('shop-buy-list').innerHTML = buyHtml;
     document.getElementById('shop-sell-list').innerHTML = sellHtml;
+  },
+
+  renderEvents() {
+    const S = Game.state;
+    if (!Game.cheats.events) return;
+    
+    let html = '';
+    for (let k in DB.events) {
+      const ev = DB.events[k];
+      const isActive = S.activeEvent === k;
+      html += `<div class="event-card ${isActive ? 'event-active' : ''}" onclick="Game.setEvent('${k}')">
+        <div class="event-title">${ev.name} ${isActive ? '✔' : ''}</div>
+        <div class="event-desc">${ev.desc}</div>
+        ${isActive ? '<div style="color:var(--gold); font-size:11px; margin-top:5px;">Активен. Нажмите, чтобы остановить и продать предметы.</div>' : ''}
+      </div>`;
+    }
+    document.getElementById('events-list').innerHTML = html;
   },
 
   renderInv() {
@@ -551,9 +708,10 @@ const UI = {
     for(let k in S.inv) {
       if(S.inv[k] > 0) {
         const isFood = DB.food[k] > 0;
+        const emoji = DB.items[k] || (S.activeEvent && DB.events[S.activeEvent].items[k]) || '📦';
         html += `<div class="list-row" style="flex-direction:column; align-items:flex-start; gap:8px; padding:10px;">
           <div style="width:100%; display:flex; justify-content:space-between;">
-            <span style="font-weight:bold;">${DB.items[k]} ${k}</span>
+            <span style="font-weight:bold;">${emoji} ${k}</span>
             <span style="color:var(--gold);">x${S.inv[k]}</span>
           </div>
           <div style="display:flex; gap:5px; width:100%;">
@@ -567,11 +725,17 @@ const UI = {
 
   openBuyAnimal() {
     const S = Game.state;
+    let availableAnimals = { ...DB.animals };
+    if (S.activeEvent) {
+      availableAnimals = { ...availableAnimals, ...DB.events[S.activeEvent].animals };
+    }
+    
     const container = document.getElementById('buy-animal-list');
-    container.innerHTML = Object.keys(DB.animals).map(k => {
-      const a = DB.animals[k];
+    container.innerHTML = Object.keys(availableAnimals).map(k => {
+      const a = availableAnimals[k];
+      const prodEmoji = DB.items[a.product] || (S.activeEvent && DB.events[S.activeEvent].items[a.product]) || '📦';
       return `<div class="list-row">
-        <div class="list-info"><div class="list-title">${a.emoji} ${a.name}</div><div class="list-sub">Дает: ${DB.items[a.product]} раз в ${a.interval} дн.</div></div>
+        <div class="list-info"><div class="list-title">${a.emoji} ${a.name}</div><div class="list-sub">Дает: ${prodEmoji} раз в ${a.interval} дн.</div></div>
         <button class="gold" onclick="Game.buyAnimal('${k}')" ${S.gold < a.price ? 'disabled' : ''}>${a.price}💰</button>
       </div>`;
     }).join('');
@@ -585,6 +749,7 @@ const UI = {
 const Game = {
   state: null,
   PLOT_PRICE: 100,
+  cheats: { godMode: false, events: false },
   
   load() {
     const key = `hutor_save_${Auth.user.name}`;
@@ -594,8 +759,14 @@ const Game = {
         this.state = JSON.parse(saved);
         if (!this.state.buildings) this.state.buildings = {};
         if (!this.state.animals) this.state.animals = [];
+        if (!this.state.activeEvent) this.state.activeEvent = null;
+        if (!this.cheats) this.cheats = { godMode: false, events: false };
       } catch(e) { this.newGame(); }
     } else { this.newGame(); }
+    
+    // Восстановление UI чита
+    if (this.cheats.events) document.getElementById('nav-events').style.display = 'flex';
+    
     UI.update();
     this.save();
   },
@@ -610,7 +781,8 @@ const Game = {
       day: 1, energy: 12, hp: 100, hunger: 100, gold: 50,
       inv: { seeds_wheat: 3, wood: 0, stone: 0 },
       tools: {}, buildings: {}, barnLevel: 0, animals: [],
-      plots: Array.from({length: 10}, (_, i) => ({ crop: null, days: 0, locked: i > 0 }))
+      plots: Array.from({length: 10}, (_, i) => ({ crop: null, days: 0, locked: i > 0 })),
+      activeEvent: null
     };
     UI.toast("Добро пожаловать на хутор!");
   },
@@ -618,15 +790,79 @@ const Game = {
   getTotalItems() { return Object.values(this.state.inv).reduce((a, b) => a + b, 0); },
   getBarnCapacity() { return 50 + (this.state.barnLevel * 10); },
 
+  setEvent(eventId) {
+    const S = this.state;
+    if (S.activeEvent === eventId) {
+      this.stopEvent();
+      return;
+    }
+    
+    if (S.activeEvent) this.stopEvent(); // Продаем старое перед активацией нового
+    
+    S.activeEvent = eventId;
+    UI.toast(`Ивент ${DB.events[eventId].name} АКТИВИРОВАН!`);
+    this.save();
+    UI.update();
+  },
+
+  stopEvent() {
+    const S = this.state;
+    if (!S.activeEvent) return;
+    
+    const ev = DB.events[S.activeEvent];
+    let totalGold = 0;
+    let itemsSold = 0;
+
+    // Считаем стоимость предметов ивента
+    for(let k in S.inv) {
+      let isEventItem = false;
+      // Проверяем семена и продукты ивента
+      if(ev.items[k]) isEventItem = true;
+      for(let c in ev.crops) {
+        if (ev.crops[c].seed === k || ev.crops[c].yield[0] === k) isEventItem = true;
+      }
+      
+      if (isEventItem && S.inv[k] > 0) {
+        // Цена: базовая цена ивента * множитель
+        const basePrice = 50; 
+        const price = basePrice * ev.priceMultiplier;
+        totalGold += S.inv[k] * price;
+        itemsSold += S.inv[k];
+        delete S.inv[k];
+      }
+    }
+
+    // Продажа животных ивента
+    for(let i = S.animals.length - 1; i >= 0; i--) {
+      if (ev.animals[S.animals[i].type]) {
+        totalGold += 100 * ev.priceMultiplier; // Компенсация за животное
+        S.animals.splice(i, 1);
+        itemsSold++;
+      }
+    }
+
+    S.gold += totalGold;
+    S.activeEvent = null;
+    
+    if (itemsSold > 0) {
+      UI.toast(`Ивент завершен. Продано предметов: ${itemsSold}. Получено ${totalGold} 💰!`);
+    } else {
+      UI.toast('Ивент завершен.');
+    }
+    
+    this.save();
+    UI.update();
+  },
+
   doAction(type, e) {
     const S = this.state;
-    if (S.energy < 1) return UI.toast("Нет энергии! Закончите день.");
+    if (S.energy < 1 && !this.cheats.godMode) return UI.toast("Нет энергии! Закончите день.");
     if (this.getTotalItems() >= this.getBarnCapacity()) return UI.toast("Амбар полон!");
 
     let msg = "";
     let addInv = (item, qty) => {
       S.inv[item] = (S.inv[item] || 0) + qty;
-      msg += `+${qty} ${DB.items[item]} `;
+      msg += `+${qty} ${DB.items[item] || '📦'} `;
     };
 
     if (type === 'chop') {
@@ -647,8 +883,10 @@ const Game = {
       else msg = "Сорвалась...";
     }
 
-    S.energy -= 1;
-    S.hunger = Math.max(0, S.hunger - 1);
+    if (!this.cheats.godMode) {
+      S.energy -= 1;
+      S.hunger = Math.max(0, S.hunger - 1);
+    }
     
     if (e) {
       const rect = e.target.getBoundingClientRect();
@@ -661,7 +899,10 @@ const Game = {
 
   plant(i, crop) {
     const S = this.state;
-    const seed = DB.crops[crop].seed;
+    let availableCrops = { ...DB.crops };
+    if (S.activeEvent) availableCrops = { ...availableCrops, ...DB.events[S.activeEvent].crops };
+    
+    const seed = availableCrops[crop].seed;
     if (S.inv[seed] > 0) {
       S.inv[seed]--;
       S.plots[i] = { crop, days: 0, locked: false };
@@ -673,21 +914,26 @@ const Game = {
   harvest(i) {
     const S = this.state;
     const p = S.plots[i];
-    const c = DB.crops[p.crop];
+    
+    let availableCrops = { ...DB.crops };
+    if (S.activeEvent) availableCrops = { ...availableCrops, ...DB.events[S.activeEvent].crops };
+    
+    const c = availableCrops[p.crop];
     if (p.days >= c.days) {
-      if (S.energy < 1) return UI.toast("Нет энергии!");
-      S.energy--;
+      if (S.energy < 1 && !this.cheats.godMode) return UI.toast("Нет энергии!");
+      if (!this.cheats.godMode) S.energy--;
+      
       const [item, qty] = c.yield;
       S.inv[item] = (S.inv[item] || 0) + qty;
       
-      // Шанс получить семя обратно
       if (Math.random() < 0.1) {
         S.inv[c.seed] = (S.inv[c.seed] || 0) + 1;
         UI.toast(`Бонус: семя ${c.name.toLowerCase()}!`);
       }
 
       S.plots[i] = { crop: null, days: 0, locked: false };
-      UI.toast(`Собрано: ${qty} ${DB.items[item]}`);
+      const emoji = DB.items[item] || (S.activeEvent && DB.events[S.activeEvent].items[item]) || '📦';
+      UI.toast(`Собрано: ${qty} ${emoji}`);
       this.save();
       UI.update();
     }
@@ -703,7 +949,10 @@ const Game = {
   },
 
   buyAnimal(type) {
-    const a = DB.animals[type];
+    let availableAnimals = { ...DB.animals };
+    if (this.state.activeEvent) availableAnimals = { ...availableAnimals, ...DB.events[this.state.activeEvent].animals };
+    
+    const a = availableAnimals[type];
     if (this.state.gold >= a.price) {
       this.state.gold -= a.price;
       this.state.animals.push({ type, fed: false, daysWithoutFood: 0, daysSinceProduct: 0 });
@@ -762,8 +1011,16 @@ const Game = {
   },
 
   buyItem(item) {
-    if (this.state.gold >= DB.prices[item]) {
-      this.state.gold -= DB.prices[item];
+    let price = DB.prices[item];
+    if (this.state.activeEvent) {
+      const ev = DB.events[this.state.activeEvent];
+      for(let k in ev.crops) {
+        if(ev.crops[k].seed === item) price = 30 * ev.priceMultiplier;
+      }
+    }
+
+    if (this.state.gold >= price) {
+      this.state.gold -= price;
       this.state.inv[item] = (this.state.inv[item] || 0) + 1;
       this.save();
       UI.update();
@@ -771,10 +1028,20 @@ const Game = {
   },
 
   sellItem(item) {
-    if (item.startsWith('seeds_')) return; // Запрет на продажу семян
-    if (this.state.inv[item] > 0 && DB.prices[item]) {
+    if (item.startsWith('seeds_')) return;
+    let price = DB.prices[item];
+    
+    if (this.state.activeEvent) {
+      const ev = DB.events[this.state.activeEvent];
+      for(let k in ev.crops) {
+        if(ev.crops[k].seed === item || ev.crops[k].yield[0] === item) price = 60 * ev.priceMultiplier;
+      }
+      if(ev.items[item]) price = 50 * ev.priceMultiplier;
+    }
+
+    if (this.state.inv[item] > 0 && price) {
       this.state.inv[item]--;
-      this.state.gold += DB.prices[item];
+      this.state.gold += price;
       this.save();
       UI.update();
     }
@@ -806,9 +1073,13 @@ const Game = {
     
     S.plots.forEach(p => { if(p.crop) p.days++; });
     
+    // Животные
     for(let i = S.animals.length - 1; i >= 0; i--) {
       let a = S.animals[i];
-      const data = DB.animals[a.type];
+      
+      let availableAnimals = { ...DB.animals };
+      if (S.activeEvent) availableAnimals = { ...availableAnimals, ...DB.events[S.activeEvent].animals };
+      const data = availableAnimals[a.type];
       
       if (!a.fed) {
         a.daysWithoutFood++;
@@ -827,20 +1098,24 @@ const Game = {
         if (this.getTotalItems() < this.getBarnCapacity()) {
           S.inv[data.product] = (S.inv[data.product] || 0) + 1;
           a.daysSinceProduct = 0;
-          UI.toast(`${data.emoji} дала ${DB.items[data.product]}`);
+          const emoji = DB.items[data.product] || (S.activeEvent && DB.events[S.activeEvent].items[data.product]) || '📦';
+          UI.toast(`${data.emoji} дала ${emoji}`);
         }
       }
     }
 
     S.day++;
-    S.hunger -= 15; 
-    if (S.hunger <= 0) { S.hunger = 0; S.hp -= 20; UI.toast("Вы голодаете! -20 HP"); }
     
-    if (S.hp <= 0) {
-      UI.toast("💀 Вы умерли. Прогресс сброшен.");
-      this.newGame();
-    } else {
-      S.energy = 12;
+    if (!this.cheats.godMode) {
+      S.hunger -= 15; 
+      if (S.hunger <= 0) { S.hunger = 0; S.hp -= 20; UI.toast("Вы голодаете! -20 HP"); }
+      
+      if (S.hp <= 0) {
+        UI.toast("💀 Вы умерли. Прогресс сброшен.");
+        this.newGame();
+      } else {
+        S.energy = 12;
+      }
     }
 
     this.save();
@@ -860,4 +1135,4 @@ const Game = {
 Auth.init();
 </script>
 </body>
-</html>
+  </html>
