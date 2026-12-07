@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Хутор Pro v5.1</title>
+<title>Хутор Pro v5.2</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1b2a1e">
 <style>
@@ -25,7 +25,13 @@
   .stat-value.infinite { color: var(--blue); font-size: 20px; text-shadow: 0 0 10px rgba(66,165,245,0.8); }
   .progress-bar { height: 4px; background: #000; border-radius: 2px; margin-top: 4px; overflow: hidden; }
   .progress-fill { height: 100%; transition: width 0.3s ease; }
-  #settings-btn { position: absolute; right: 10px; top: 10px; background: transparent; font-size: 18px; padding: 0; box-shadow: none; }
+  
+  #settings-btn { position: absolute; right: 10px; top: 10px; background: transparent; font-size: 18px; padding: 0; box-shadow: none; z-index: 20; }
+  
+  /* Аватарка и 67 */
+  .profile-area { position: absolute; left: 10px; top: 10px; display: flex; align-items: center; gap: 5px; z-index: 20; pointer-events: none; }
+  #ui-avatar { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; display: none; }
+  #ui-badge-67 { width: 32px; height: 32px; border-radius: 50%; background: var(--gold); color: #333; font-weight: bold; display: none; align-items: center; justify-content: center; font-size: 14px; box-shadow: 0 0 10px rgba(255,202,40,0.8); border: 2px solid #fff; }
 
   /* Контент */
   main { flex: 1; overflow-y: auto; padding: 15px; padding-bottom: 80px; }
@@ -81,7 +87,7 @@
   .list-sub { font-size: 11px; color: var(--text-muted); }
   .list-price { color: var(--gold); font-weight: bold; margin-right: 15px; }
 
-  /* Навигация (теперь можно свайпать влево-вправо) */
+  /* Навигация */
   .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: var(--panel); border-top: 2px solid var(--border); display: flex; overflow-x: auto; padding: 8px 5px; z-index: 20; scrollbar-width: none; }
   .bottom-nav::-webkit-scrollbar { display: none; }
   .nav-btn { background: none; box-shadow: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 5px 10px; font-size: 10px; flex: 0 0 auto; min-width: 65px; }
@@ -107,14 +113,17 @@
   .event-dates { font-size: 11px; color: var(--gold); margin-bottom: 5px; }
   .event-desc { font-size: 12px; color: #b39ddb; }
   .event-active { border-color: var(--gold); box-shadow: 0 0 15px rgba(255,202,40,0.4); }
-  .version-tag { position: absolute; left: 15px; top: 12px; font-size: 10px; color: #666; pointer-events: none; }
+  .version-tag { position: absolute; left: 50%; transform: translateX(-50%); top: 12px; font-size: 10px; color: #666; pointer-events: none; }
+  
+  .settings-avatar-container { display: flex; flex-direction: column; align-items: center; margin-bottom: 15px; }
+  #settings-avatar-preview { width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--gold); object-fit: cover; margin-bottom: 10px; display: none; background: #333; }
 </style>
 </head>
 <body>
 
 <div id="login-screen" class="modal-overlay">
   <div class="modal-box">
-    <h2 style="color:var(--green); margin-bottom:10px;">Хутор Pro v5.1</h2>
+    <h2 style="color:var(--green); margin-bottom:10px;">Хутор Pro v5.2</h2>
     <p style="color:var(--text-muted); font-size:13px; margin-bottom:20px;">Введите имя для сохранения прогресса, или играйте как гость.</p>
     <input type="text" id="username-input" placeholder="Ваше имя" maxlength="12">
     <button class="gold" style="width:100%; margin-bottom:10px;" onclick="Auth.login(false)">Войти в аккаунт</button>
@@ -127,8 +136,15 @@
 
 <div id="app" style="display:none; height:100%; flex-direction:column;">
   <header>
-    <div class="version-tag">v5.1 PRO</div>
-    <button id="settings-btn" onclick="document.getElementById('modal-settings').classList.remove('hidden')">⚙️</button>
+    <div class="version-tag">v5.2 PRO</div>
+    
+    <!-- ПРОФИЛЬ (Аватарка и 67) -->
+    <div class="profile-area">
+      <img id="ui-avatar" src="" alt="">
+      <div id="ui-badge-67">67</div>
+    </div>
+
+    <button id="settings-btn" onclick="UI.openSettings()">⚙️</button>
     <div class="stat-box"><div class="stat-label">День</div><div class="stat-value" id="ui-day">1</div></div>
     <div class="stat-box"><div class="stat-label">⚡ Энергия</div><div class="stat-value" id="ui-energy">12</div><div class="progress-bar"><div class="progress-fill" id="bar-energy" style="background:var(--green); width:100%"></div></div></div>
     <div class="stat-box"><div class="stat-label">❤️ Жизнь</div><div class="stat-value" id="ui-hp">100</div><div class="progress-bar"><div class="progress-fill" id="bar-hp" style="background:var(--red); width:100%"></div></div></div>
@@ -162,7 +178,6 @@
     <div class="tab-panel" id="tab-shop"><div class="list-row" style="justify-content:center; font-size:12px; color:var(--gold);">🛒 Торговец</div><h4>Купить</h4><div id="shop-buy-list"></div><h4 style="margin-top:20px;">Продать</h4><div id="shop-sell-list"></div></div>
     <div class="tab-panel" id="tab-events"><h4 style="color:var(--purple);">🎪 Календарь</h4><div id="events-list"></div></div>
     
-    <!-- НОВАЯ ВКЛАДКА ДОСТИЖЕНИЙ -->
     <div class="tab-panel" id="tab-ach">
       <h4>🏆 Достижения</h4>
       <div id="ach-list"></div>
@@ -184,14 +199,28 @@
 </div>
 
 <div id="modal-animal" class="modal-overlay hidden"><div class="modal-box"><h3>Животные</h3><div id="buy-animal-list"></div><button class="ghost" style="width:100%;margin-top:10px" onclick="document.getElementById('modal-animal').classList.add('hidden')">Закрыть</button></div></div>
+
 <div id="modal-settings" class="modal-overlay hidden">
   <div class="modal-box">
-    <h3>Настройки</h3><p id="ui-profile-name"></p>
-    <input type="text" id="cheat-input" placeholder="Секретный код">
-    <button class="purple" style="width:100%;margin-bottom:15px" onclick="Cheats.activate(document.getElementById('cheat-input').value)">Активировать</button>
-    <button class="red" style="width:100%;margin-bottom:10px" onclick="Auth.logout()">Сменить профиль</button>
-    <button class="ghost" style="width:100%;margin-bottom:10px" onclick="document.getElementById('modal-settings').classList.add('hidden')">Продолжить</button>
-    <button class="red" style="width:100%;background:transparent;border:1px solid var(--red)" onclick="Game.reset()">Начать заново</button>
+    <h3>Настройки</h3>
+    <p id="ui-profile-name" style="margin-bottom:15px; font-weight:bold; color:var(--gold);"></p>
+    
+    <!-- БЛОК АВАТАРКИ -->
+    <div class="settings-avatar-container">
+      <img id="settings-avatar-preview" src="" alt="">
+      <input type="file" id="avatar-upload" accept="image/*" style="display:none;">
+      <button class="ghost" style="font-size:12px; padding:6px 12px;" onclick="document.getElementById('avatar-upload').click()">Сменить аватарку</button>
+    </div>
+
+    <div style="background:#111; padding:10px; border-radius:8px; margin-bottom:15px;">
+      <p style="font-size:11px; color:#666; margin-bottom:5px;">Секретный код</p>
+      <input type="text" id="cheat-input" placeholder="Введите код..." style="margin-bottom:5px; padding:8px; font-size:14px;">
+      <button class="purple" style="width:100%; padding:8px; font-size:12px;" onclick="Cheats.activate(document.getElementById('cheat-input').value)">Активировать</button>
+    </div>
+
+    <button class="red" style="width:100%; margin-bottom:10px;" onclick="Auth.logout()">Сменить профиль</button>
+    <button class="ghost" style="width:100%; margin-bottom:10px;" onclick="UI.closeSettings()">Продолжить</button>
+    <button class="red" style="width:100%; background:transparent; border:1px solid var(--red);" onclick="Game.reset()">Начать заново</button>
   </div>
 </div>
 
@@ -249,14 +278,56 @@ const ACHIEVEMENTS = [
   { id: 'event_master', name: 'Праздничный', icon: '🎪', desc: 'Завершить любой ивент', reward: 250, check: s => (s.stats.eventsCompleted || 0) >= 1 }
 ];
 
+/* Одноразовые коды */
+const ONE_TIME_CODES = {
+  'Problem': 50,
+  'Bandit666': 50,
+  'linkovvi': 50,
+  'CHIKI': 150,
+  'homeing234': 50
+};
+
 /* Читы */
 const Cheats = {
   activate(code) {
-    if (code === 'DenisPlay53') { Game.cheats.godMode = !Game.cheats.godMode; UI.toast(Game.cheats.godMode ? '👑 Режим Бога ВКЛ' : 'Режим Бога ВЫКЛ'); } 
-    else if (code === 'Airman22876') { Game.cheats.events = true; document.getElementById('nav-events').style.display = 'flex'; UI.toast('🎪 Ивенты РАЗБЛОКИРОВАНЫ'); } 
-    else if (code === 'Werty') { Game.cheats.events = false; document.getElementById('nav-events').style.display = 'none'; if (Game.state.activeEvent) Game.stopEvent(); Game.state.isEventForced = false; UI.toast('Ивенты ОТКЛЮЧЕНЫ'); } 
-    else { UI.toast('Неверный код'); return; }
-    document.getElementById('cheat-input').value = ''; Game.save(); UI.update();
+    if (code === 'DenisPlay53') { 
+      Game.cheats.godMode = !Game.cheats.godMode; 
+      UI.toast(Game.cheats.godMode ? '👑 Режим Бога ВКЛ' : 'Режим Бога ВЫКЛ'); 
+    } 
+    else if (code === 'Airman22876') { 
+      Game.cheats.events = true; 
+      document.getElementById('nav-events').style.display = 'flex'; 
+      UI.toast('🎪 Ивенты РАЗБЛОКИРОВАНЫ'); 
+    } 
+    else if (code === 'Werty') { 
+      Game.cheats.events = false; 
+      document.getElementById('nav-events').style.display = 'none'; 
+      if (Game.state.activeEvent) Game.stopEvent(); 
+      Game.state.isEventForced = false; 
+      UI.toast('Ивенты ОТКЛЮЧЕНЫ'); 
+    } 
+    else if (code === 'SixSeven') {
+      if (!Game.state.cheats) Game.state.cheats = {};
+      Game.state.cheats.sixSeven = true;
+      UI.toast('🎉 Добавлена иконка 67!');
+    }
+    else if (ONE_TIME_CODES[code] !== undefined) {
+      if (!Game.state.used_codes) Game.state.used_codes = [];
+      if (Game.state.used_codes.includes(code)) {
+        UI.toast('Этот промокод уже был использован!');
+        return;
+      }
+      Game.state.gold += ONE_TIME_CODES[code];
+      Game.state.used_codes.push(code);
+      UI.toast(`💰 Получено ${ONE_TIME_CODES[code]} золота!`);
+    }
+    else { 
+      UI.toast('Неверный код'); 
+      return; 
+    }
+    document.getElementById('cheat-input').value = ''; 
+    Game.save(); 
+    UI.update();
   }
 };
 
@@ -298,6 +369,22 @@ const UI = {
     if (btn) btn.classList.add('active');
     this.update();
   },
+  openSettings() {
+    document.getElementById('modal-settings').classList.remove('hidden');
+    this.updateAvatarPreview();
+  },
+  closeSettings() {
+    document.getElementById('modal-settings').classList.add('hidden');
+  },
+  updateAvatarPreview() {
+    const preview = document.getElementById('settings-avatar-preview');
+    if (Game.state.avatar) {
+      preview.src = Game.state.avatar;
+      preview.style.display = 'block';
+    } else {
+      preview.style.display = 'none';
+    }
+  },
   toast(msg) {
     const container = document.getElementById('toast-container');
     const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg;
@@ -311,6 +398,23 @@ const UI = {
   update() {
     if (!Game.state) return;
     try {
+      // Обновляем аватарку в шапке
+      const av = document.getElementById('ui-avatar');
+      if (Game.state.avatar) {
+        av.src = Game.state.avatar;
+        av.style.display = 'block';
+      } else {
+        av.style.display = 'none';
+      }
+
+      // Обновляем иконку 67
+      const badge = document.getElementById('ui-badge-67');
+      if (Game.state.cheats && Game.state.cheats.sixSeven) {
+        badge.style.display = 'flex';
+      } else {
+        badge.style.display = 'none';
+      }
+
       document.getElementById('ui-day').textContent = Game.state.day;
       if (Game.cheats.godMode) {
         ['ui-energy', 'ui-hp', 'ui-hunger'].forEach(id => { const el = document.getElementById(id); el.textContent = '∞'; el.classList.add('infinite'); });
@@ -503,6 +607,9 @@ const Game = {
         if (this.state.stats.cropsHarvested === undefined) this.state.stats.cropsHarvested = 0;
         if (this.state.stats.animalsBought === undefined) this.state.stats.animalsBought = 0;
         if (this.state.stats.eventsCompleted === undefined) this.state.stats.eventsCompleted = 0;
+        if (!this.state.used_codes) this.state.used_codes = [];
+        if (!this.state.cheats) this.state.cheats = {};
+        if (this.state.avatar === undefined) this.state.avatar = null;
         
       } catch(e) { 
         console.warn("Сохранение повреждено, создаем новое", e);
@@ -511,6 +618,23 @@ const Game = {
     } else { this.newGame(); }
     if (this.cheats.events) document.getElementById('nav-events').style.display = 'flex';
     this.checkAutoEvent(); UI.update(); this.save();
+    
+    // Обработчик загрузки аватарки
+    document.getElementById('avatar-upload').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) return UI.toast("Файл слишком большой (макс 2MB)!");
+      
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        Game.state.avatar = evt.target.result;
+        Game.save();
+        UI.update();
+        UI.updateAvatarPreview();
+        UI.toast("Аватарка установлена!");
+      };
+      reader.readAsDataURL(file);
+    });
   },
   save() { localStorage.setItem(`hutor_save_${Auth.user.name}`, JSON.stringify(this.state)); },
   newGame() {
@@ -521,7 +645,10 @@ const Game = {
       plots: Array.from({length: 10}, (_, i) => ({ crop: null, days: 0, locked: i > 0 })), 
       activeEvent: null, isEventForced: false,
       achievements: {},
-      stats: { cropsHarvested: 0, animalsBought: 0, eventsCompleted: 0 }
+      stats: { cropsHarvested: 0, animalsBought: 0, eventsCompleted: 0 },
+      used_codes: [],
+      cheats: { sixSeven: false },
+      avatar: null
     };
     UI.toast("Новая игра начата!");
     this.checkAchievements();
@@ -679,10 +806,10 @@ const Game = {
     if (!this.cheats.godMode) { S.hunger -= 15; if (S.hunger <= 0) { S.hunger = 0; S.hp -= 20; UI.toast("Голод! -20 HP"); } if (S.hp <= 0) { UI.toast("💀 Вы умерли."); this.newGame(); } else S.energy = 12; }
     this.checkAutoEvent(); this.checkAchievements(); this.save(); UI.update();
   },
-  reset() { if(confirm("Удалить прогресс?")) { this.newGame(); this.save(); UI.update(); document.getElementById('modal-settings').classList.add('hidden'); } }
+  reset() { if(confirm("Удалить прогресс?")) { this.newGame(); this.save(); UI.update(); UI.closeSettings(); } }
 };
 
 window.onload = () => { Auth.init(); };
 </script>
 </body>
-                                           </html>
+</html>
