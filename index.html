@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Хутор Pro v5.1.1</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d1117">
+<style>
+:root{
+  --bg:#0d1117;--panel:#161b22;--panel-dark:#0a0e13;--panel-hover:#1f2937;
+  --border:#30363d;--border-bright:#4b5563;--text:#e6edf3;--text-muted:#8b949e;
+  --green:#3fb950;--green-bright:#56d364;--gold:#e3b341;--red:#f85149;
+  --blue:#58a6ff;--purple:#bc8cff;--gem:#22d3ee;--soil:#3e2723;--wood:#5d4037;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.3);--shadow-md:0 3px 5px rgba(0,0,0,.4);
+  --shadow-lg:0 8px 16px rgba(0,0,0,.5);
+  --r-sm:5px;--r-md:8px;--r-lg:11px;--r-xl:16px;--r-full:9999px;
+  --t-fast:100ms ease;--t-med:180ms ease;--t-bounce:280ms cubic-bezier(.34,1.56,.64,1);
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden;font-feature-settings:'tnum';-webkit-font-smoothing:antialiased;font-size:13px}
+body.light{--bg:#f6f8fa;--panel:#fff;--panel-dark:#f0f3f6;--panel-hover:#e7ecf1;--border:#d0d7de;--border-bright:#8c959f;--text:#1f2328;--text-muted:#656d76;--soil:#a07850;--wood:#8d6e4a}
+h4{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:6px;font-weight:700}
+
+#splash{position:fixed;inset:0;background:var(--bg);z-index:999999;display:flex;flex-direction:column;justify-content:center;align-items:center;transition:opacity .5s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .logo{font-size:64px;margin-bottom:16px;animation:splashPulse 1.5s infinite}
+@keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+#splash h1{font-size:24px;color:var(--green);margin-bottom:6px;font-weight:800}
+#splash .ver{font-size:11px;color:var(--text-muted);margin-bottom:20px;letter-spacing:.1em;font-weight:600}
+#splash .bar{width:180px;height:3px;background:var(--panel-dark);border-radius:var(--r-full);overflow:hidden}
+#splash .fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green-bright));width:0%;animation:splashBar 1.2s ease-out forwards}
+@keyframes splashBar{0%{width:0%}100%{width:100%}}
+#rotate-overlay{display:none!important}
+
+header{background:var(--panel);padding:6px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);z-index:10;gap:6px;box-shadow:var(--shadow-sm)}
+.header-left{display:flex;align-items:center;gap:6px}
+.profile-area{width:36px;height:36px;border-radius:var(--r-full);border:2px solid var(--gold);background:var(--panel-dark);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;flex-shrink:0;transition:all var(--t-med)}
+.profile-area:hover{transform:scale(1.06);box-shadow:0 0 0 3px rgba(227,179,65,.2)}
+.profile-area img{width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+
+.stats-container{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1;max-width:200px}
+.stat-box{text-align:center;font-size:9px}
+.stat-label{color:var(--text-muted);text-transform:uppercase;font-size:8px;letter-spacing:.04em;font-weight:600}
+.stat-value{font-size:12px;font-weight:700;margin-top:1px;font-variant-numeric:tabular-nums;transition:all var(--t-fast);display:inline-block}
+.stat-value.infinite{color:var(--blue);font-size:14px}
+.stat-value.bump{transform:scale(1.3);color:var(--green-bright)}
+.progress-bar{height:3px;background:var(--panel-dark);border-radius:var(--r-full);margin-top:2px;overflow:hidden}
+.progress-fill{height:100%;transition:width var(--t-med);border-radius:var(--r-full)}
+
+.resources-container{display:flex;gap:6px;align-items:center}
+.res-box{font-size:12px;font-weight:700;display:flex;flex-direction:column;align-items:center;font-variant-numeric:tabular-nums}
+.res-box .lbl{font-size:8px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
+.res-gold{color:var(--gold)}.res-gem{color:var(--gem)}
+.header-btns{display:flex;gap:2px;align-items:center}
+#event-btn,#daily-btn,#lottery-btn{background:transparent;font-size:16px;padding:4px;box-shadow:none;border-radius:var(--r-md);width:28px;height:28px;display:flex;align-items:center;justify-content:center;position:relative;cursor:pointer}
+#event-btn{background:linear-gradient(135deg,var(--red),#c0392b);color:#fff;padding:4px 8px;border-radius:var(--r-full);font-size:9px;font-weight:700;display:none;width:auto;height:auto;animation:pulse-red 1s infinite alternate}
+#daily-btn{animation:bounceBtn 1.5s infinite}
+#daily-btn.hidden{display:none}
+@keyframes bounceBtn{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+#daily-btn .badge{position:absolute;top:-2px;right:-2px;background:var(--red);color:#fff;font-size:8px;border-radius:var(--r-full);min-width:14px;height:14px;display:flex;align-items:center;justify-content:center;padding:0 3px;font-weight:700}
+#sound-btn,#settings-btn{background:transparent;font-size:16px;padding:4px;box-shadow:none;border-radius:var(--r-md);width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#sound-btn:hover,#settings-btn:hover,#lottery-btn:hover{background:var(--panel-hover)}
+#sound-btn:focus-visible,#settings-btn:focus-visible,#lottery-btn:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@keyframes pulse-red{from{box-shadow:0 0 5px rgba(248,81,73,.3)}to{box-shadow:0 0 16px rgba(248,81,73,.7)}}
+
+#date-display{font-size:11px;color:var(--text-muted);text-align:center;padding:3px;background:var(--panel-dark);border-bottom:1px solid var(--border);font-weight:600;display:flex;justify-content:center;gap:10px;align-items:center}
+#level-text{color:var(--blue);font-weight:700}
+#exp-text{color:var(--blue);font-size:10px}
+#exp-bar{height:3px;background:var(--panel-dark);overflow:hidden}
+#exp-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--purple));width:0%;transition:width var(--t-med);box-shadow:0 0 6px rgba(88,166,255,.5)}
+
+main{flex:1;overflow-y:auto;padding:10px;padding-bottom:78px;position:relative;z-index:2}
+main::-webkit-scrollbar{width:5px}
+main::-webkit-scrollbar-thumb{background:var(--border);border-radius:var(--r-full)}
+.tab-panel{display:none;animation:fadeIn var(--t-med);max-width:1000px;margin:0 auto;width:100%}
+.tab-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+@keyframes staggerIn{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+#quest-board{background:linear-gradient(135deg,rgba(63,185,80,.15),rgba(63,185,80,.05));border:1px solid rgba(63,185,80,.4);border-radius:var(--r-md);padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;gap:8px;box-shadow:var(--shadow-sm);animation:slideUp var(--t-med)}
+.quest-icon{font-size:22px}.quest-text{flex:1;font-size:11px;line-height:1.35}
+
+.farm-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+@media (max-width:500px){.farm-grid{grid-template-columns:repeat(4,1fr)}}
+.plot{background:linear-gradient(180deg,var(--soil),#2a1a15);border:2px solid var(--wood);border-radius:var(--r-md);padding:4px 2px;text-align:center;position:relative;min-height:88px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 3px 6px rgba(0,0,0,.5),var(--shadow-sm);transition:all var(--t-med);animation:staggerIn var(--t-med) backwards}
+.plot.ready{border-color:var(--green);box-shadow:0 0 14px rgba(63,185,80,.4),inset 0 3px 6px rgba(0,0,0,.5);cursor:pointer;animation:plot-ready-pulse 2s infinite}
+@keyframes plot-ready-pulse{0%,100%{box-shadow:0 0 14px rgba(63,185,80,.4),inset 0 3px 6px rgba(0,0,0,.5)}50%{box-shadow:0 0 22px rgba(63,185,80,.6),inset 0 3px 6px rgba(0,0,0,.5)}}
+.plot.locked{background:var(--panel-dark);border-color:var(--border);opacity:.7;justify-content:center}
+.plot-emoji{font-size:20px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));line-height:1;display:flex;align-items:center;justify-content:center;min-height:22px}
+.plot-name{font-size:8px;color:#d4c4b0;margin:1px 0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seed-actions{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
+.seed-btn{padding:1px 2px;font-size:8px;flex:1 1 42%;background:rgba(255,255,255,.12);border:none;border-radius:3px;color:#fff;cursor:pointer;transition:all var(--t-fast);font-weight:600;display:flex;align-items:center;justify-content:center;gap:1px}
+.seed-btn:hover{background:rgba(255,255,255,.24)}
+
+.animal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-top:10px}
+.animal-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-md);padding:6px 4px;text-align:center;transition:all var(--t-med);box-shadow:var(--shadow-sm);animation:staggerIn var(--t-med) backwards}
+.animal-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.animal-card.fed{border-color:var(--green);background:linear-gradient(180deg,var(--panel),rgba(63,185,80,.05))}
+.animal-card.hungry{border-color:var(--red);animation:pulse-red 1s infinite alternate}
+.animal-emoji{font-size:22px;margin-bottom:2px}
+.animal-btn{width:100%;padding:3px;font-size:9px;margin-top:3px}
+
+button{background:linear-gradient(135deg,var(--green),#2ea043);color:#fff;border:none;border-radius:var(--r-md);padding:7px 12px;font-size:12px;font-weight:600;cursor:pointer;transition:all var(--t-med);box-shadow:var(--shadow-sm);font-family:var(--font)}
+button:hover:not(:disabled){transform:translateY(-1px);box-shadow:var(--shadow-md);filter:brightness(1.05)}
+button:active:not(:disabled){transform:translateY(0) scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(1)}
+button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button.ghost{background:var(--panel);border:1px solid var(--border);color:var(--text);box-shadow:none}
+button.ghost:hover:not(:disabled){background:var(--panel-hover);border-color:var(--border-bright)}
+button.gold{background:linear-gradient(135deg,var(--gold),#c8991e);color:#1a1408;font-weight:700}
+button.red{background:linear-gradient(135deg,var(--red),#c0392b)}
+button.purple{background:linear-gradient(135deg,var(--purple),#9b6dd6);color:#1a0f2e}
+button.gem{background:linear-gradient(135deg,var(--gem),#0ea5b7);color:#061e22;font-weight:700}
+button.blue{background:linear-gradient(135deg,var(--blue),#3a7ac4);color:#04101f}
+
+.action-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+@media (max-width:500px){.action-grid{grid-template-columns:repeat(2,1fr)}}
+.action-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-md);padding:14px 8px;text-align:center;cursor:pointer;transition:all var(--t-med);box-shadow:var(--shadow-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:130px}
+.action-card:hover{background:var(--panel-hover);border-color:var(--green);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.action-card:active{transform:translateY(0) scale(.97)}
+.action-emoji{font-size:32px;margin-bottom:5px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.5))}
+.action-title{font-weight:700;font-size:13px}
+.action-sub{font-size:10px;color:var(--text-muted);margin-top:3px;line-height:1.3}
+
+.list-row{display:flex;align-items:center;background:var(--panel);padding:7px 10px;border-radius:var(--r-md);margin-bottom:5px;border:1px solid var(--border);transition:all var(--t-fast);box-shadow:var(--shadow-sm);gap:6px}
+.list-row:hover{border-color:var(--border-bright);background:var(--panel-hover)}
+.list-info{flex:1;min-width:0}
+.list-title{font-weight:700;font-size:12px}
+.list-sub{font-size:10px;color:var(--text-muted);margin-top:1px}
+.list-price{color:var(--gold);font-weight:700;font-size:12px;font-variant-numeric:tabular-nums}
+
+.bottom-nav{position:fixed;bottom:0;left:0;width:100%;background:var(--panel);border-top:1px solid var(--border);display:flex;overflow-x:auto;padding:5px 4px;z-index:20;scrollbar-width:none;box-shadow:0 -3px 10px rgba(0,0,0,.3)}
+.bottom-nav::-webkit-scrollbar{display:none}
+.nav-btn{background:none;box-shadow:none;color:var(--text-muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 8px;font-size:9px;flex:0 0 auto;min-width:58px;border-radius:var(--r-md);transition:all var(--t-med);font-weight:600;min-height:52px;cursor:pointer}
+.nav-btn:hover:not(.active){background:var(--panel-hover);color:var(--text)}
+.nav-btn .icon{font-size:18px}
+.nav-btn.active{color:var(--green);background:rgba(63,185,80,.1);transform:translateY(-2px)}
+#nav-events{color:var(--purple)}
+#nav-events.active{color:var(--purple);background:rgba(188,140,255,.1)}
+
+.floating-text{position:fixed;pointer-events:none;font-weight:700;font-size:14px;color:var(--gold);text-shadow:0 2px 5px #000;z-index:999;animation:floatUp 1s ease-out forwards}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-50px) scale(1.25)}}
+
+#toast-container{position:fixed;top:65px;left:50%;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:6px;pointer-events:none;align-items:center}
+.toast{background:rgba(22,27,34,.95);backdrop-filter:blur(10px);color:#fff;padding:7px 14px;border-radius:var(--r-full);font-size:11px;border:1px solid var(--border-bright);animation:slideDown var(--t-bounce);max-width:320px;text-align:center;box-shadow:var(--shadow-lg);font-weight:600}
+@keyframes slideDown{from{opacity:0;transform:translateY(-16px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;display:flex;justify-content:center;align-items:flex-end;padding:0;backdrop-filter:blur(6px)}
+.modal-overlay.hidden{display:none!important}
+@media (min-width:700px){.modal-overlay{align-items:center;padding:14px}}
+.modal-box{background:var(--panel);border:1px solid var(--border-bright);border-radius:var(--r-xl) var(--r-xl) 0 0;padding:18px;width:100%;max-width:560px;text-align:center;max-height:92vh;overflow-y:auto;box-shadow:var(--shadow-lg);animation:modalSlideUp var(--t-bounce)}
+@media (min-width:700px){.modal-box{border-radius:var(--r-xl);animation:modalPop var(--t-bounce)}}
+@keyframes modalSlideUp{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes modalPop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal-box input,.modal-box select{width:100%;padding:9px;margin-bottom:12px;background:var(--panel-dark);border:1px solid var(--border);color:#fff;border-radius:var(--r-md);outline:none;text-align:center;font-size:14px;font-family:var(--font)}
+.modal-box input:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(63,185,80,.15)}
+
+.map-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media (orientation:landscape) and (min-width:700px){.map-grid{grid-template-columns:repeat(4,1fr)}}
+.map-building{background:var(--panel);border:2px solid var(--border);border-radius:var(--r-md);padding:10px 6px;text-align:center;cursor:pointer;transition:all var(--t-med);box-shadow:var(--shadow-sm);position:relative}
+.map-building:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--border-bright)}
+.map-building:active{transform:translateY(0) scale(.97)}
+.map-building.built{border-color:var(--green);background:linear-gradient(135deg,var(--panel),rgba(63,185,80,.08));box-shadow:var(--shadow-md)}
+.map-building.locked{opacity:.55;cursor:not-allowed;filter:grayscale(.7)}
+.map-building.locked:hover{transform:none;box-shadow:var(--shadow-sm)}
+.map-building .mb-icon{font-size:30px;margin-bottom:2px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}
+.map-building .mb-name{font-size:11px;font-weight:700}
+.map-building .mb-status{font-size:10px;color:var(--text-muted);margin-top:3px}
+.map-building .mb-lock{position:absolute;top:4px;right:6px;font-size:9px;background:rgba(0,0,0,.6);padding:2px 5px;border-radius:var(--r-full);color:var(--blue);font-weight:700}
+.map-building .mb-worker{position:absolute;top:4px;left:6px;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.map-building .mb-meadow{position:absolute;bottom:4px;left:6px;font-size:11px}
+
+.shop-tabs{display:flex;gap:4px;margin-bottom:8px;overflow-x:auto;padding-bottom:4px}
+.shop-tab{flex:1 0 auto;padding:7px 10px;text-align:center;background:var(--panel-dark);border:1px solid var(--border);border-radius:var(--r-md);cursor:pointer;font-size:11px;white-space:nowrap;transition:all var(--t-med);font-weight:600}
+.shop-tab.active{background:linear-gradient(135deg,var(--green),#2ea043);color:#fff;border-color:var(--green);font-weight:700}
+.shop-content{display:none}.shop-content.active{display:block}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px;text-align:left}
+.shop-card{background:var(--panel-dark);border:2px solid var(--border);border-radius:var(--r-md);padding:10px 6px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all var(--t-med);box-shadow:var(--shadow-sm);position:relative;animation:staggerIn var(--t-med) backwards}
+.shop-card:hover{transform:translateY(-2px);border-color:var(--border-bright);box-shadow:var(--shadow-md)}
+.shop-card-icon{font-size:34px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));margin-bottom:2px;display:flex;align-items:center;justify-content:center;min-height:36px;width:36px}
+.shop-card-icon img{width:34px;height:34px;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));display:block}
+.shop-card-name{font-size:11px;font-weight:700;line-height:1.2}
+.shop-card-sub{font-size:9px;color:var(--text-muted);min-height:12px;line-height:1.2}
+.shop-card-price{font-size:12px;font-weight:700;color:var(--gold);margin:1px 0 4px;display:flex;align-items:center;gap:3px;justify-content:center}
+.shop-card-price.up{color:var(--green)}
+.shop-card-price.down{color:var(--red)}
+.shop-card-btn{width:100%;padding:5px 4px;font-size:10px;border-radius:var(--r-sm)}
+.shop-card.hot{border-color:var(--gold);box-shadow:0 0 16px rgba(227,179,65,.5)}
+.shop-card.hot::before{content:'🔥 ХИТ';position:absolute;top:-8px;left:50%;transform:translateX(-50%);background:var(--gold);color:#1a1408;padding:1px 6px;border-radius:var(--r-full);font-size:8px;font-weight:800;white-space:nowrap}
+.shop-sort{display:flex;gap:4px;margin-bottom:8px;align-items:center;font-size:10px;color:var(--text-muted)}
+.shop-sort select{background:var(--panel-dark);color:#fff;border:1px solid var(--border);padding:4px 6px;border-radius:var(--r-sm);font-size:11px;flex:1;max-width:200px}
+
+#death-screen{background:rgba(13,0,0,.95);z-index:1000;flex-direction:column;justify-content:center;align-items:center}
+.death-title{font-size:36px;color:var(--red);margin-bottom:14px;text-shadow:0 0 25px rgba(248,81,73,.8);font-weight:800}
+.death-btns{display:flex;flex-direction:column;gap:8px;width:100%;max-width:280px}
+
+#weather-layer{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;display:none}
+.raindrop{position:absolute;width:2px;height:16px;background:linear-gradient(180deg,transparent,rgba(150,200,255,.7));animation:rainFall .6s linear infinite}
+@keyframes rainFall{0%{transform:translateY(-20px)}100%{transform:translateY(100vh)}}
+.snowflake{position:absolute;color:#fff;font-size:12px;opacity:.8;animation:snowFall 4s linear infinite}
+@keyframes snowFall{0%{transform:translateY(-20px) rotate(0deg)}100%{transform:translateY(100vh) rotate(360deg)}}
+.leaf{position:absolute;color:#d84315;font-size:14px;opacity:.8;animation:leafFall 5s linear infinite}
+@keyframes leafFall{0%{transform:translateY(-20px) rotate(0deg)}50%{transform:translateY(50vh) rotate(180deg) translateX(30px)}100%{transform:translateY(100vh) rotate(360deg)}}
+
+#modal-shafts{background:rgba(10,5,2,.95)}
+.shaft-container{display:flex;flex-direction:column;gap:8px;max-width:380px;margin:0 auto}
+.shaft-layer{background:var(--panel-dark);border:2px solid var(--border);border-radius:var(--r-md);padding:10px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;transition:all var(--t-med);box-shadow:var(--shadow-sm)}
+.shaft-layer.active{border-color:var(--gold);box-shadow:0 0 16px rgba(227,179,65,.5)}
+.shaft-layer.locked{opacity:.5;filter:grayscale(1)}
+.shaft-layer.past{opacity:.7;border-color:var(--border-bright)}
+.shaft-title{font-size:13px;font-weight:700;color:#fff}
+.shaft-reward{font-size:11px;color:var(--gold);margin-top:2px}
+.shaft-miner{position:absolute;right:10px;font-size:24px;animation:dig .5s infinite alternate}
+@keyframes dig{from{transform:translateY(0)}to{transform:translateY(4px) rotate(-8deg)}}
+.cave-bg{background:linear-gradient(180deg,#3a1c10 0%,#1a0a05 100%)}
+.shaft-progress{height:6px;background:var(--panel-dark);border-radius:var(--r-full);margin-top:5px;width:100px;overflow:hidden}
+.shaft-progress-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--green-bright));width:0%;transition:width var(--t-fast)}
+
+.grid-container{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px;margin-bottom:10px}
+.grid-card{background:var(--panel-dark);border:1px solid var(--border);border-radius:var(--r-md);padding:8px 6px;text-align:center;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:88px;transition:all var(--t-med);box-shadow:var(--shadow-sm);animation:staggerIn var(--t-med) backwards}
+.grid-card:hover{border-color:var(--border-bright);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.grid-card-icon{font-size:26px;margin-bottom:3px;display:flex;align-items:center;justify-content:center;min-height:28px;width:28px;margin-left:auto;margin-right:auto}
+.grid-card-icon img{width:26px;height:26px;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.grid-card-name{font-size:11px;font-weight:700;margin-bottom:3px}
+.grid-card-cost{color:var(--gold);font-size:10px;margin-bottom:4px}
+.grid-card-btn{width:100%;padding:4px;font-size:10px;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--green),#2ea043);color:#fff;border:none;font-weight:700;cursor:pointer}
+.grid-card-btn:disabled{background:var(--border);opacity:.5}
+.grid-card-btns{display:flex;gap:2px}
+.grid-card-btns button{flex:1;padding:3px 2px;font-size:9px;border-radius:3px}
+
+#tips-box{background:linear-gradient(135deg,rgba(88,166,255,.15),rgba(88,166,255,.05));border:1px solid rgba(88,166,255,.4);border-radius:var(--r-md);padding:8px 10px;margin-bottom:8px;display:flex;align-items:center;gap:8px;font-size:11px;color:#a8c8f0;box-shadow:var(--shadow-sm)}
+#tips-box .tip-icon{font-size:18px;flex-shrink:0}
+#tips-box .tip-text{flex:1;line-height:1.4}
+#tips-box .tip-close{background:transparent;padding:2px 6px;font-size:14px;color:var(--text-muted);box-shadow:none}
+
+.worker-row{display:flex;align-items:center;background:var(--panel-dark);padding:8px 10px;border-radius:var(--r-md);margin-bottom:5px;border:1px solid var(--blue);gap:8px}
+.worker-select{background:var(--panel-dark);color:#fff;border:1px solid var(--border);padding:5px;border-radius:var(--r-sm);font-size:11px;flex:1;width:100%}
+
+.daily-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:12px 0}
+.daily-cell{background:var(--panel-dark);border:2px solid var(--border);border-radius:var(--r-md);padding:6px 2px;text-align:center;font-size:10px;position:relative}
+.daily-cell.claimed{border-color:var(--green);background:rgba(63,185,80,.1);opacity:.6}
+.daily-cell.today{border-color:var(--gold);background:rgba(227,179,65,.15);animation:bounceBtn 1.5s infinite}
+.daily-cell .day{font-size:8px;color:var(--text-muted);font-weight:700}
+.daily-cell .reward{font-size:14px;margin:2px 0}
+.daily-cell .val{font-size:9px;color:var(--gold);font-weight:700}
+.daily-cell.claimed::after{content:'✓';position:absolute;top:2px;right:4px;font-size:12px;color:var(--green);font-weight:700}
+
+.lottery-wheel{font-size:80px;margin:16px 0}
+@keyframes lotterySpin{0%{transform:rotate(0) scale(1)}50%{transform:rotate(720deg) scale(1.2)}100%{transform:rotate(1440deg) scale(1)}}
+
+.version-footer{font-size:9px;color:var(--text-muted);text-align:center;margin-top:12px;letter-spacing:.06em;font-weight:600;opacity:.5}
+
+/* Инлайн-иконки SVG в тексте */
+.inline-icon{display:inline-block;width:1.2em;height:1.2em;vertical-align:middle;margin-right:2px}
+</style>
+</head>
+<body>
+
+<div id="splash" role="status" aria-label="Загрузка игры">
+  <div class="logo">🌾</div>
+  <h1>Хутор Pro</h1>
+  <div class="ver">v5.1.1 · PROFESSIONAL BUILD</div>
+  <div class="bar"><div class="fill"></div></div>
+</div>
+
+<div id="weather-layer" aria-hidden="true"></div>
+
+<div id="login-screen" class="modal-overlay">
+  <div class="modal-box">
+    <h2 style="color:var(--green);margin-bottom:8px;">🌾 Хутор Pro v5.1.1</h2>
+    <p style="color:var(--text-muted);font-size:12px;margin-bottom:16px;">Введите имя для сохранения, или играйте как гость.</p>
+    <input type="text" id="username-input" placeholder="Ваше имя" maxlength="12" autocomplete="off" autocapitalize="off">
+    <button class="gold" style="width:100%;margin-bottom:8px;" onclick="Auth.login(false)">Войти в аккаунт</button>
+    <button class="ghost" style="width:100%;" onclick="Auth.login(true)">Играть как гость</button>
+    <div class="version-footer">v5.1.1 · Made with care</div>
+  </div>
+</div>
+
+<div id="death-screen" class="modal-overlay hidden">
+  <h1 class="death-title">ВЫ УМЕРЛИ</h1>
+  <p style="color:#aaa;margin-bottom:16px;text-align:center;">Голод и лишения...</p>
+  <div class="death-btns">
+    <button class="gem" onclick="Game.revive()">Воскреснуть (3 💎)</button>
+    <button class="red" onclick="Game.reset()">Начать заново</button>
+  </div>
+</div>
+
+<div id="modal-shafts" class="modal-overlay hidden">
+  <div class="modal-box" style="max-width:440px;background:#1a0a05;border-color:#5a3f22;">
+    <h2 style="color:var(--gold);margin-bottom:4px;">⛏️ Глубины Хутора</h2>
+    <p style="color:#aaa;font-size:11px;margin-bottom:12px;">Недельный ивент (Пн). Копай глубже!</p>
+    <div class="shaft-container" id="shafts-list"></div>
+    <button class="ghost" style="width:100%;margin-top:12px;" onclick="UI.closeModal('modal-shafts')">Закрыть</button>
+  </div>
+</div>
+
+<div id="modal-daily" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 style="color:var(--gold);">🎁 Ежедневная награда</h3>
+    <p style="color:var(--text-muted);font-size:11px;margin-top:4px;">Заходи каждый день — получай больше!</p>
+    <div class="daily-grid" id="daily-grid"></div>
+    <button class="gold" style="width:100%;" id="daily-claim-btn" onclick="Game.claimDaily()">Забрать</button>
+    <button class="ghost" style="width:100%;margin-top:8px;" onclick="UI.closeModal('modal-daily')">Закрыть</button>
+  </div>
+</div>
+
+<div id="modal-lottery" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3 style="color:var(--purple);">🎰 Лотерея Хутора</h3>
+    <p style="color:var(--text-muted);font-size:11px;margin-top:4px;">100 💰 за спин. Шансы: 60% пусто, 25% +50💰, 10% +200💰, 4% +1💎, 1% животное!</p>
+    <div class="lottery-wheel" id="lottery-wheel">🎰</div>
+    <div id="lottery-result" style="font-size:14px;font-weight:700;min-height:22px;color:var(--gold);margin-bottom:8px;"></div>
+    <button class="purple" style="width:100%;" id="lottery-spin-btn" onclick="Game.spinLottery()">Крутить · 100 💰</button>
+    <button class="ghost" style="width:100%;margin-top:8px;" onclick="UI.closeModal('modal-lottery')">Закрыть</button>
+  </div>
+</div>
+
+<div id="toast-container" aria-live="polite"></div>
+
+<div id="app" style="display:none;height:100%;flex-direction:column;">
+  <header role="banner">
+    <div class="header-left">
+      <div class="profile-area" onclick="UI.openSettings()" title="Настройки" role="button" tabindex="0" aria-label="Открыть профиль">
+        <span id="ui-avatar-emoji">🧑‍🌾</span>
+        <img id="ui-avatar" alt="" style="display:none;">
+        <span id="ui-avatar-67" style="display:none;">67</span>
+      </div>
+    </div>
+    <div class="stats-container">
+      <div class="stat-box" title="Энергия: тратится на добычу"><div class="stat-label">⚡ Энергия</div><div class="stat-value" id="ui-energy">12</div><div class="progress-bar"><div class="progress-fill" id="bar-energy" style="background:var(--green);width:100%"></div></div></div>
+      <div class="stat-box" title="Здоровье: падает от голода"><div class="stat-label">❤️ Жизнь</div><div class="stat-value" id="ui-hp">100</div><div class="progress-bar"><div class="progress-fill" id="bar-hp" style="background:var(--red);width:100%"></div></div></div>
+      <div class="stat-box" title="Сытость: ешь еду или теряй HP"><div class="stat-label">🍗 Сытость</div><div class="stat-value" id="ui-hunger">100</div><div class="progress-bar"><div class="progress-fill" id="bar-hunger" style="background:var(--gold);width:100%"></div></div></div>
+    </div>
+    <div class="resources-container">
+      <div class="res-box" title="Золото — основная валюта"><div class="lbl">Золото</div><div class="res-gold" id="ui-gold">50</div></div>
+      <div class="res-box" title="Алмазы — премиум-валюта"><div class="lbl">Алмазы</div><div class="res-gem" id="ui-gems">0</div></div>
+      <div class="header-btns">
+        <button id="event-btn" onclick="Game.openShaftsEvent()" title="Недельный ивент — доступен в понедельник">📅 Ивент!</button>
+        <button id="daily-btn" class="hidden" onclick="UI.openDaily()" title="Ежедневная награда" aria-label="Ежедневная награда">🎁<span class="badge" id="daily-badge">1</span></button>
+        <button id="lottery-btn" onclick="UI.openLottery()" title="Лотерея — 100💰 за спин" aria-label="Лотерея">🎰</button>
+        <button id="sound-btn" onclick="AudioEngine.toggle()" title="Звук вкл/выкл" aria-label="Звук">🔊</button>
+        <button id="settings-btn" onclick="UI.openSettings()" title="Настройки" aria-label="Настройки">⚙️</button>
+      </div>
+    </div>
+  </header>
+  <div id="date-display"><span id="date-text">1 марта · 🌸 ☀️</span><span id="level-text">⭐ Ур. 1</span><span id="exp-text">0/75 XP</span></div>
+  <div id="exp-bar"><div id="exp-fill"></div></div>
+
+  <main role="main">
+    <div class="tab-panel active" id="tab-farm">
+      <div id="tips-box" style="display:none;"><span class="tip-icon">💡</span><span class="tip-text" id="tip-text"></span><button class="tip-close" onclick="UI.hideTip()" aria-label="Закрыть">✕</button></div>
+      <div id="quest-board" style="display:none;">
+        <div class="quest-icon" id="quest-icon">🏛️</div>
+        <div class="quest-text" id="quest-text">Задание Мэра</div>
+        <button class="gold" style="padding:4px 8px;font-size:11px;" id="quest-btn" onclick="Game.completeMayorQuest()">Сдать</button>
+      </div>
+      <h4 id="plots-header">🌱 Грядки (24)</h4><div class="farm-grid" id="farm-grid"></div>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+        <h4>🐾 Животные</h4>
+        <button class="ghost" style="font-size:10px;padding:4px 8px;" onclick="UI.openBuyAnimal()">+ Купить</button>
+      </div>
+      <div class="animal-grid" id="animal-grid"></div>
+      <button class="gold" style="width:100%;margin-top:14px;padding:11px;font-size:14px;" onclick="Game.endDay()">🌙 Закончить день</button>
+    </div>
+
+    <div class="tab-panel" id="tab-actions">
+      <h4>🪓 Добыча ресурсов</h4>
+      <div class="action-grid">
+        <div class="action-card" onclick="Game.doAction('chop', event)"><div class="action-emoji">🪵</div><div class="action-title">Лес</div><div class="action-sub">Древесина ×2–4<br>Яблоки · 5% 💎</div></div>
+        <div class="action-card" onclick="Game.doAction('mine', event)"><div class="action-emoji">⛏️</div><div class="action-title">Шахта</div><div class="action-sub">Камень ×2–4 · Руда<br>5% 💎</div></div>
+        <div class="action-card" onclick="Game.doAction('forage', event)"><div class="action-emoji">🌿</div><div class="action-title">Собирательство</div><div class="action-sub">Ягоды ×4 · Трава ×3<br>5% 💎</div></div>
+        <div class="action-card" onclick="Game.doAction('fish', event)"><div class="action-emoji">🎣</div><div class="action-title">Пруд</div><div class="action-sub">Рыба ×1–2<br>5% 💎</div></div>
+      </div>
+      <button class="gold" style="width:100%;margin-top:14px;padding:11px;font-size:14px;" onclick="Game.endDay()">🌙 Закончить день</button>
+    </div>
+
+    <div class="tab-panel" id="tab-craft"><h4>🔨 Инструменты</h4><div id="craft-list" class="grid-container"></div></div>
+
+    <div class="tab-panel" id="tab-map">
+      <h4>🗺️ Карта зданий</h4>
+      <div class="map-grid" id="map-grid"></div>
+      <h4 style="margin-top:12px;color:var(--gem);">⚙️ Автоматизация</h4>
+      <div id="tech-list"></div>
+      <div class="list-row" style="border-color:var(--green);margin-top:6px;display:none;" id="auto-plant-box">
+        <div class="list-info"><div class="list-title">🌱 Авто-посадка</div><div class="list-sub">Что сажать роботу?</div></div>
+        <select id="auto-plant-select" onchange="Game.setAutoPlant(this.value)" style="background:#111;color:#fff;border:1px solid var(--border);padding:4px;border-radius:4px;font-size:11px;"><option value="">Выкл.</option></select>
+      </div>
+    </div>
+
+    <div class="tab-panel" id="tab-shop">
+      <div class="shop-tabs">
+        <div class="shop-tab active" onclick="UI.switchShopTab('seeds')">🌱 Семена</div>
+        <div class="shop-tab" onclick="UI.switchShopTab('sell')">💰 Продать</div>
+        <div class="shop-tab" onclick="UI.switchShopTab('exchange')">💎 Обмен</div>
+      </div>
+      <div class="shop-sort"><span>Сортировка:</span>
+        <select id="shop-sort" onchange="UI.setSort(this.value)">
+          <option value="default">По умолчанию</option>
+          <option value="price_asc">Цена ↑</option>
+          <option value="price_desc">Цена ↓</option>
+          <option value="name">По имени</option>
+          <option value="level">По уровню</option>
+        </select>
+      </div>
+      <div class="shop-content active" id="shop-seeds-content"></div>
+      <div class="shop-content" id="shop-sell-content">
+        <button class="gold" style="width:100%;margin-bottom:8px;" onclick="Game.sellAll()">💰 Продать всё</button>
+        <div id="sell-list"></div>
+      </div>
+      <div class="shop-content" id="shop-exchange-content"></div>
+    </div>
+
+    <div class="tab-panel" id="tab-events"><h4 style="color:var(--purple);">🎪 Календарь</h4><div id="events-list"></div></div>
+    <div class="tab-panel" id="tab-ach"><h4>🏆 Достижения</h4><div id="ach-list"></div></div>
+
+    <div class="tab-panel" id="tab-inv">
+      <div class="list-row" style="border-color:var(--gold);">
+        <div class="list-info"><div class="list-title">Склад (Амбар)</div><div class="list-sub" id="barn-capacity-text">0 / 100</div></div>
+        <button class="gold" id="barn-upgrade-btn" onclick="Game.upgradeBarn()">Улучшить</button>
+      </div>
+      <div id="inventory-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;margin-top:10px;"></div>
+    </div>
+  </main>
+
+  <nav class="bottom-nav" role="navigation">
+    <button class="nav-btn active" onclick="UI.switchTab('farm')"><span class="icon">🌱</span>Ферма</button>
+    <button class="nav-btn" onclick="UI.switchTab('actions')"><span class="icon">⛏️</span>Добыча</button>
+    <button class="nav-btn" onclick="UI.switchTab('craft')"><span class="icon">🔨</span>Крафт</button>
+    <button class="nav-btn" onclick="UI.switchTab('map')"><span class="icon">🗺️</span>Карта</button>
+    <button class="nav-btn" onclick="UI.switchTab('shop')"><span class="icon">🛒</span>Магазин</button>
+    <button class="nav-btn" id="nav-events" style="display:none;" onclick="UI.switchTab('events')"><span class="icon">🎪</span>Ивенты</button>
+    <button class="nav-btn" onclick="UI.switchTab('ach')"><span class="icon">🏆</span>Награды</button>
+    <button class="nav-btn" onclick="UI.switchTab('inv')"><span class="icon">🎒</span>Амбар</button>
+  </nav>
+</div>
+
+<div id="modal-building" class="modal-overlay hidden"><div class="modal-box"><h3 id="building-title" style="margin-bottom:12px;">Название</h3><div id="building-recipes" class="grid-container"></div><button class="ghost" style="width:100%;margin-top:10px;" onclick="UI.closeModal('modal-building')">Закрыть</button></div></div>
+<div id="modal-animal" class="modal-overlay hidden"><div class="modal-box"><h3 style="margin-bottom:12px;">Животные</h3><div id="buy-animal-list" class="grid-container"></div><button class="ghost" style="width:100%;margin-top:8px;" onclick="UI.closeModal('modal-animal')">Закрыть</button></div></div>
+
+<div id="modal-settings" class="modal-overlay hidden">
+  <div class="modal-box">
+    <h3>Настройки</h3>
+    <p id="ui-profile-name" style="margin-bottom:12px;font-weight:700;color:var(--gold);"></p>
+    <div style="display:flex;flex-direction:column;align-items:center;margin-bottom:12px;">
+      <img id="settings-avatar-preview" alt="" style="width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;display:none;background:#333;margin-bottom:8px;image-rendering:pixelated;">
+      <div id="settings-67-preview" style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#ffca28,#ff9900);color:#333;font-weight:700;display:none;align-items:center;justify-content:center;font-size:20px;border:2px solid #fff;margin-bottom:8px;">67</div>
+      <div id="settings-emoji-preview" style="width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);background:#333;display:none;align-items:center;justify-content:center;font-size:24px;margin-bottom:8px;"></div>
+      <input type="file" id="avatar-upload" accept="image/*" style="display:none;">
+      <button class="ghost" style="font-size:11px;padding:5px 10px;margin-bottom:8px;" onclick="document.getElementById('avatar-upload').click()">Загрузить фото</button>
+      <div style="width:100%;text-align:left;font-size:11px;color:var(--text-muted);margin-bottom:4px;">Аватары:</div>
+      <div id="unlocked-avatars-grid" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px;"></div>
+      <button id="btn-use-67" class="gold" style="font-size:11px;padding:5px 10px;display:none;" onclick="Game.use67Avatar()">Использовать 67</button>
+    </div>
+    <div style="background:#111;padding:8px;border-radius:8px;margin-bottom:12px;">
+      <p style="font-size:10px;color:#666;margin-bottom:4px;">Секретный код</p>
+      <input type="text" id="cheat-input" placeholder="Введите код..." style="margin-bottom:4px;padding:6px;font-size:13px;">
+      <button class="purple" style="width:100%;padding:6px;font-size:11px;" onclick="Cheats.activate(document.getElementById('cheat-input').value)">Активировать</button>
+    </div>
+    <div style="background:#111;padding:8px;border-radius:8px;margin-bottom:12px;">
+      <p style="font-size:10px;color:#666;margin-bottom:4px;">Тема</p>
+      <button class="ghost" style="width:100%;padding:6px;font-size:11px;" onclick="UI.toggleTheme()">🌓 Сменить тему</button>
+    </div>
+    <button class="red" style="width:100%;margin-bottom:8px;" onclick="Auth.logout()">Сменить профиль</button>
+    <button class="ghost" style="width:100%;margin-bottom:8px;" onclick="UI.closeSettings()">Продолжить</button>
+    <button class="red" style="width:100%;background:transparent;border:1px solid var(--red);" onclick="Game.reset()">Начать заново</button>
+    <div class="version-footer">Хутор Pro · v5.1.1 · Professional Build</div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════════════
+   CONFIG · Единый источник всех констант игры
+   ═══════════════════════════════════════════════════════════════════ */
+const CONFIG={
+  ENERGY_MAX:12,HP_MAX:100,HUNGER_MAX:100,HUNGER_PER_DAY:15,HP_PENALTY_HUNGER:20,
+  BARN_BASE:100,BARN_PER_LEVEL:50,BARN_UPGRADE_BASE:300,BARN_UPGRADE_STEP:200,BARN_MAX_LEVEL:10,
+  PLOT_PRICE:100,PLOT_COUNT:24,PLOT_COUNT_GREENHOUSE:48,
+  SELL_GEM_PRICE:500,BUY_GEM_PRICE:1000,RENT_PER_HOUSE:500,
+  REVIVE_COST_GEMS:3,SHAFT_CLICK_BASE:10,SHAFT_CLICK_BONUS_CHANCE:0.2,
+  TECH_PRICES:{greenhouse:5000,feeder:40,collector:120,sprinklers:60,tractor:150,silo:3000},
+  WORKER_PRICE:500,MAX_WORKERS:20,
+  AUTOSAVE_MS:30000,MAX_AVATAR_SIZE:1024*1024,
+  LEVEL_CURVE:l=>l*75,
+  MEADOW_LEVEL:12,
+  MARKET_CHANGE_PCT:0.2,
+  LOTTERY_COST:100,
+  DAILY_REWARDS:[
+    {gold:50,gems:0},{gold:100,gems:0},{gold:150,gems:0},{gold:200,gems:0},
+    {gold:300,gems:1},{gold:500,gems:2},{gold:1000,gems:5}
+  ],
+  EXP:{HARVEST:1,TOOL:15,BUILD:30,ANIMAL:10,SELL:1,RECIPE:5,DAY:5,SHAFT:2,EAT:1,QUEST:25,TECH:15}
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   SVG UTILS · Безопасная работа с SVG в HTML
+
+   Проблема: SVG содержит двойные кавычки ("xmlns=..." и т.д.).
+   Если вставить его в атрибут src="..." напрямую, HTML-парсер
+   ломается: атрибут закрывается на первой же кавычке внутри SVG.
+   Решение: URL-кодировать всё содержимое через encodeURIComponent().
+   ═══════════════════════════════════════════════════════════════════ */
+
+/**
+ * Превращает «сырой» SVG data-URI в безопасный для вставки в HTML.
+ * Принимает как полностью закодированные, так и сырые URI.
+ * @param {string} uri — например "data:image/svg+xml;utf8,<svg ...>"
+ * @returns {string} безопасный для HTML URI
+ */
+function safeSvgUri(uri){
+  if(!uri||!uri.startsWith('data:image/svg+xml;utf8,'))return uri;
+  const prefix='data:image/svg+xml;utf8,';
+  let raw=uri.slice(prefix.length);
+  // Если уже закодирован (не содержит <svg) — вернуть как есть
+  if(!raw.includes('<svg'))return uri;
+  return prefix+encodeURIComponent(raw);
+}
+
+/**
+ * Возвращает HTML-фрагмент с иконкой предмета.
+ * Уникальные SVG → <img>. Остальные → emoji из DB.items.
+ * @param {string} id
+ * @returns {string}
+ */
+function renderIcon(id){
+  const svg=ICONS[id];
+  if(svg){
+    const safe=safeSvgUri(svg);
+    return `<img class="inline-icon" src="${safe}" alt="">`;
+  }
+  return DB.items[id]||'📦';
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   ICONS · Уникальные SVG-иконки для дублирующихся emoji
+   ═══════════════════════════════════════════════════════════════════ */
+const ICONS={
+  // Букеты (5) — разные цветы
+  daisy_bouquet:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="13" y="20" width="6" height="10" rx="1" fill="%23a86b12"/><circle cx="10" cy="14" r="4" fill="%23ffffff"/><circle cx="22" cy="14" r="4" fill="%23ffffff"/><circle cx="16" cy="10" r="5" fill="%23ffffff"/><circle cx="10" cy="14" r="1.5" fill="%23ffd04a"/><circle cx="22" cy="14" r="1.5" fill="%23ffd04a"/><circle cx="16" cy="10" r="2" fill="%23ffd04a"/></svg>',
+  tulip_bouquet:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="13" y="20" width="6" height="10" rx="1" fill="%23a86b12"/><path d="M8 14 Q6 6 10 6 L10 14 Z M20 14 Q18 6 22 6 L22 14 Z M16 10 Q14 2 18 2 L16 10 Z" fill="%23ff5a3a"/><rect x="10" y="14" width="4" height="4" fill="%23c43020"/><rect x="18" y="14" width="4" height="4" fill="%23c43020"/><rect x="14" y="10" width="4" height="4" fill="%23c43020"/></svg>',
+  rose_bouquet:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="13" y="20" width="6" height="10" rx="1" fill="%235a3a1a"/><circle cx="10" cy="14" r="4" fill="%23d62e22"/><circle cx="22" cy="14" r="4" fill="%23d62e22"/><circle cx="16" cy="10" r="5" fill="%23d62e22"/><path d="M10 14 Q8 12 10 10 M22 14 Q24 12 22 10 M16 10 Q14 8 16 6" stroke="%238b1a0e" stroke-width="1" fill="none"/></svg>',
+  lily_bouquet:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="13" y="20" width="6" height="10" rx="1" fill="%237a8a4a"/><path d="M8 14 L10 10 L12 14 L10 16 Z M20 14 L22 10 L24 14 L22 16 Z M14 10 L16 5 L18 10 L16 12 Z" fill="%23f5a0c0"/><circle cx="10" cy="14" r="1" fill="%23fff"/><circle cx="22" cy="14" r="1" fill="%23fff"/><circle cx="16" cy="10" r="1.2" fill="%23fff"/></svg>',
+  orchid_bouquet:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="13" y="20" width="6" height="10" rx="1" fill="%235a3a1a"/><circle cx="10" cy="14" r="3.5" fill="%23bc8cff"/><circle cx="22" cy="14" r="3.5" fill="%23bc8cff"/><circle cx="16" cy="10" r="4.5" fill="%23bc8cff"/><circle cx="10" cy="14" r="1.5" fill="%23fff"/><circle cx="22" cy="14" r="1.5" fill="%23fff"/><circle cx="16" cy="10" r="2" fill="%23fff"/></svg>',
+  // Пироги (8) — разная начинка
+  berry_pie:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="14" ry="4" fill="%236a4010"/><ellipse cx="16" cy="19" rx="13" ry="3.5" fill="%23f5c070"/><ellipse cx="16" cy="17" rx="11" ry="2.5" fill="%236a2a8a"/><path d="M6 17 L9 13 L12 17 M20 17 L23 13 L26 17" stroke="%23f5c070" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',
+  apple_pie:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="14" ry="4" fill="%236a4010"/><ellipse cx="16" cy="19" rx="13" ry="3.5" fill="%23f5c070"/><ellipse cx="16" cy="17" rx="11" ry="2.5" fill="%23f5a742"/><path d="M6 17 L9 13 L12 17 M20 17 L23 13 L26 17" stroke="%23f5c070" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',
+  strawberry_pie:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="14" ry="4" fill="%236a4010"/><ellipse cx="16" cy="19" rx="13" ry="3.5" fill="%23f5c070"/><ellipse cx="16" cy="17" rx="11" ry="2.5" fill="%23d62e22"/><path d="M6 17 L9 13 L12 17 M20 17 L23 13 L26 17" stroke="%23f5c070" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',
+  honey_pie:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="14" ry="4" fill="%236a4010"/><ellipse cx="16" cy="19" rx="13" ry="3.5" fill="%23f5c070"/><ellipse cx="16" cy="17" rx="11" ry="2.5" fill="%23e8a018"/><path d="M6 17 L9 13 L12 17 M20 17 L23 13 L26 17" stroke="%23f5c070" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',
+  carrot_pie:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="14" ry="4" fill="%236a4010"/><ellipse cx="16" cy="19" rx="13" ry="3.5" fill="%23f5c070"/><ellipse cx="16" cy="17" rx="11" ry="2.5" fill="%23e8801a"/><path d="M6 17 L9 13 L12 17 M20 17 L23 13 L26 17" stroke="%23f5c070" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',
+  fish_pie:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="14" ry="4" fill="%236a4010"/><ellipse cx="16" cy="19" rx="13" ry="3.5" fill="%23f5c070"/><ellipse cx="16" cy="17" rx="11" ry="2.5" fill="%237a9ab0"/><path d="M6 17 L9 13 L12 17 M20 17 L23 13 L26 17" stroke="%23f5c070" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',
+  pumpkin_pie:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="14" ry="4" fill="%236a4010"/><ellipse cx="16" cy="19" rx="13" ry="3.5" fill="%23f5c070"/><ellipse cx="16" cy="17" rx="11" ry="2.5" fill="%23f57a4a"/><path d="M6 17 L9 13 L12 17 M20 17 L23 13 L26 17" stroke="%23f5c070" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',
+  blueberry_pie:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><ellipse cx="16" cy="22" rx="14" ry="4" fill="%236a4010"/><ellipse cx="16" cy="19" rx="13" ry="3.5" fill="%23f5c070"/><ellipse cx="16" cy="17" rx="11" ry="2.5" fill="%234a3ab0"/><path d="M6 17 L9 13 L12 17 M20 17 L23 13 L26 17" stroke="%23f5c070" stroke-width="1.5" fill="none" stroke-linejoin="round"/></svg>',
+  // Соки (5) — разный цвет жидкости
+  apple_juice:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="10" y="14" width="12" height="16" rx="2" fill="%23c8d0d8"/><rect x="12" y="16" width="8" height="10" fill="%23f5a742"/><rect x="13" y="2" width="6" height="4" rx="1" fill="%233a2a10"/></svg>',
+  strawberry_juice:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="10" y="14" width="12" height="16" rx="2" fill="%23c8d0d8"/><rect x="12" y="16" width="8" height="10" fill="%23d62e22"/><rect x="13" y="2" width="6" height="4" rx="1" fill="%233a2a10"/></svg>',
+  blueberry_juice:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="10" y="14" width="12" height="16" rx="2" fill="%23c8d0d8"/><rect x="12" y="16" width="8" height="10" fill="%234a3ab0"/><rect x="13" y="2" width="6" height="4" rx="1" fill="%233a2a10"/></svg>',
+  cherry_juice:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="10" y="14" width="12" height="16" rx="2" fill="%23c8d0d8"/><rect x="12" y="16" width="8" height="10" fill="%238b1a0e"/><rect x="13" y="2" width="6" height="4" rx="1" fill="%233a2a10"/></svg>',
+  peach_juice:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="10" y="14" width="12" height="16" rx="2" fill="%23c8d0d8"/><rect x="12" y="16" width="8" height="10" fill="%23f57a4a"/><rect x="13" y="2" width="6" height="4" rx="1" fill="%233a2a10"/></svg>',
+  // Разное
+  hotdog:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M4 16 Q4 10 10 10 L22 10 Q28 10 28 16 Q28 22 22 22 L10 22 Q4 22 4 16 Z" fill="%23f5c070"/><rect x="6" y="14" width="20" height="4" rx="2" fill="%23c45a2a"/><path d="M8 12 Q10 11 12 12 M20 12 Q22 11 24 12" stroke="%23fff" stroke-width=".7" fill="none"/></svg>',
+  cheese_aged:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M4 20 L4 14 L16 8 L28 14 L28 20 Z" fill="%23fce588"/><path d="M4 14 L16 8 L28 14 L28 16 L16 10 L4 16 Z" fill="%23fff4b0"/><circle cx="10" cy="18" r="1.5" fill="%23a86b12"/><circle cx="20" cy="16" r="2" fill="%23a86b12"/><circle cx="16" cy="20" r="1.5" fill="%23a86b12"/></svg>',
+  silk:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="10" y="8" width="12" height="18" rx="2" fill="%237aa0d8"/><rect x="12" y="4" width="8" height="4" rx="1" fill="%235a4080"/><rect x="12" y="26" width="8" height="4" rx="1" fill="%235a4080"/><path d="M12 12 L20 12 M12 16 L20 16 M12 20 L20 20" stroke="%23e0f0ff" stroke-width="1" opacity=".7"/></svg>',
+  wine_red:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M8 12 L24 12 L24 20 Q24 28 16 28 Q8 28 8 20 Z" fill="%236a0a20"/><path d="M10 4 L22 4 L22 12 L10 12 Z" fill="%23a01830"/><path d="M12 2 L20 2 L20 4 L12 4 Z" fill="%233a2a10"/><ellipse cx="16" cy="20" rx="4" ry="1.5" fill="%23e0a0a8" opacity=".5"/></svg>'
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   DATABASE · Игровые данные
+   ═══════════════════════════════════════════════════════════════════ */
+const MONTHS_GENITIVE=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const TIPS=['🐛 Шелкопряд даёт шёлк — дорогие ткани!','🍫 Шоколадная фабрика — топ переработки какао.','🐪 Верблюд даёт дорогое молоко — уровень 9.','🫒 Оливковое масло — самый прибыльный продукт.','🍵 Чайный дом из мяты — простой доход.','🕯️ Свечи из воска — прибыльная переработка мёда.','🧼 Мыловарня из воска и травы — стабильный доход.','👷 Рабочих нанимают прямо в зданиях.','⭐ Опыт растёт за урожай, крафт, постройки.','⛏️ В понедельник — ивент «Глубины Хутора».','🏞️ На 12 уровне открываются Луга — новые культуры и животные!','🎁 Заходи каждый день — получай награды!','🎰 Лотерея — 100💰 за шанс на 💎 или животное!'];
+
+const SHAFT_DATA=[
+  {id:1,name:'Ствол 1: Грядка',crop:'carrot',emoji:'🥕',cost:20,rewardQty:20,rewardType:'item'},
+  {id:2,name:'Ствол 2: Огород',crop:'potato',emoji:'🥔',cost:50,rewardQty:50,rewardType:'item'},
+  {id:3,name:'Ствол 3: Поле',crop:'corn',emoji:'🌽',cost:100,rewardQty:100,rewardType:'item'},
+  {id:4,name:'Ствол 4: Теплица',crop:'tomato',emoji:'🍅',cost:200,rewardQty:200,rewardType:'item'},
+  {id:5,name:'Ствол 5: Сад',crop:'apple',emoji:'🍎',cost:400,rewardQty:400,rewardType:'item'},
+  {id:6,name:'Ствол 6: Плантация',crop:'strawberry',emoji:'🍓',cost:800,rewardQty:800,rewardType:'item'},
+  {id:7,name:'Ствол 7: Бахча',crop:'watermelon',emoji:'🍉',cost:1500,rewardQty:1500,rewardType:'item'},
+  {id:8,name:'Ствол 8: Алмазная жила',crop:'gem',emoji:'💎',cost:5,rewardQty:5,rewardType:'gem'},
+  {id:9,name:'Ствол 9: Глубокие недра',crop:'gem',emoji:'💎',cost:15,rewardQty:15,rewardType:'gem'},
+  {id:10,name:'Ствол 10: Ядро',crop:'gem',emoji:'💎',cost:50,rewardQty:50,rewardType:'gem'}
+];
+
+const DB={
+  crops:{
+    wheat:{name:'Пшеница',seed:'seeds_wheat',days:3,yield:['wheat',3],emoji:'🌾',seasons:['spring','summer','autumn'],lvl:1},
+    carrot:{name:'Морковь',seed:'seeds_carrot',days:2,yield:['carrot',2],emoji:'🥕',seasons:['spring','summer'],lvl:1},
+    potato:{name:'Картофель',seed:'seeds_potato',days:2,yield:['potato',3],emoji:'🥔',seasons:['autumn','spring'],lvl:1},
+    corn:{name:'Кукуруза',seed:'seeds_corn',days:3,yield:['corn',2],emoji:'🌽',seasons:['summer'],lvl:2},
+    tomato:{name:'Томат',seed:'seeds_tomato',days:3,yield:['tomato',2],emoji:'🍅',seasons:['summer','autumn'],lvl:2},
+    cucumber:{name:'Огурец',seed:'seeds_cucumber',days:2,yield:['cucumber',3],emoji:'🥒',seasons:['summer'],lvl:2},
+    strawberry:{name:'Клубника',seed:'seeds_strawberry',days:4,yield:['strawberry',2],emoji:'🍓',seasons:['spring','summer'],lvl:3},
+    onion:{name:'Лук',seed:'seeds_onion',days:3,yield:['onion',3],emoji:'🧅',seasons:['spring','summer'],lvl:3},
+    cabbage:{name:'Капуста',seed:'seeds_cabbage',days:3,yield:['cabbage',2],emoji:'🥬',seasons:['spring','autumn'],lvl:3},
+    apple_tree:{name:'Яблоко',seed:'seeds_apple',days:5,yield:['apple',5],emoji:'🍎',seasons:['autumn'],lvl:4},
+    blueberry:{name:'Голубика',seed:'seeds_blueberry',days:3,yield:['blueberry',4],emoji:'🫐',seasons:['summer'],lvl:4},
+    pumpkin:{name:'Тыква',seed:'seeds_pumpkin',days:4,yield:['pumpkin',1],emoji:'🎃',seasons:['autumn'],lvl:5},
+    garlic:{name:'Чеснок',seed:'seeds_garlic',days:4,yield:['garlic',2],emoji:'🧄',seasons:['autumn','spring'],lvl:5},
+    pepper:{name:'Перец',seed:'seeds_pepper',days:4,yield:['pepper',2],emoji:'🫑',seasons:['summer'],lvl:5},
+    watermelon:{name:'Арбуз',seed:'seeds_watermelon',days:6,yield:['watermelon',1],emoji:'🍉',seasons:['summer'],lvl:6},
+    eggplant:{name:'Баклажан',seed:'seeds_eggplant',days:5,yield:['eggplant',2],emoji:'🍆',seasons:['summer','autumn'],lvl:6},
+    grape:{name:'Виноград',seed:'seeds_grape',days:6,yield:['grape',4],emoji:'🍇',seasons:['autumn'],lvl:7},
+    cherry:{name:'Вишня',seed:'seeds_cherry',days:5,yield:['cherry',3],emoji:'🍒',seasons:['summer'],lvl:7},
+    peach:{name:'Персик',seed:'seeds_peach',days:5,yield:['peach',3],emoji:'🍑',seasons:['summer'],lvl:7},
+    rice:{name:'Рис',seed:'seeds_rice',days:4,yield:['rice',4],emoji:'🍚',seasons:['summer'],lvl:8},
+    barley:{name:'Ячмень',seed:'seeds_barley',days:2,yield:['barley',3],emoji:'🌾',seasons:['spring','summer'],lvl:8},
+    rye:{name:'Рожь',seed:'seeds_rye',days:3,yield:['rye',3],emoji:'🌾',seasons:['spring','autumn'],lvl:8},
+    oats:{name:'Овёс',seed:'seeds_oats',days:2,yield:['oats',3],emoji:'🌾',seasons:['spring','summer'],lvl:8},
+    hops:{name:'Хмель',seed:'seeds_hops',days:5,yield:['hops',4],emoji:'🌿',seasons:['summer','autumn'],lvl:8},
+    sunflower:{name:'Подсолнух',seed:'seeds_sunflower',days:4,yield:['sunflower',4],emoji:'🌻',seasons:['summer','autumn'],lvl:8},
+    cotton:{name:'Хлопок',seed:'seeds_cotton',days:5,yield:['cotton',3],emoji:'🌸',seasons:['summer','autumn'],lvl:9},
+    sugarcane:{name:'Сахарный тростник',seed:'seeds_sugarcane',days:6,yield:['sugarcane',2],emoji:'🎋',seasons:['summer'],lvl:9},
+    daisy:{name:'Ромашка',seed:'seeds_daisy',days:2,yield:['daisy',3],emoji:'🌼',seasons:['spring','summer'],lvl:3,from:'flower_shop'},
+    tulip:{name:'Тюльпан',seed:'seeds_tulip',days:3,yield:['tulip',2],emoji:'🌷',seasons:['spring'],lvl:4,from:'flower_shop'},
+    rose:{name:'Роза',seed:'seeds_rose',days:4,yield:['rose',2],emoji:'🌹',seasons:['summer'],lvl:5,from:'flower_shop'},
+    lily:{name:'Лилия',seed:'seeds_lily',days:5,yield:['lily',2],emoji:'🪷',seasons:['summer','autumn'],lvl:6,from:'flower_shop'},
+    orchid:{name:'Орхидея',seed:'seeds_orchid',days:6,yield:['orchid',1],emoji:'🪻',seasons:['autumn'],lvl:7,from:'flower_shop'},
+    mushroom:{name:'Грибы',seed:'seeds_mushroom',days:2,yield:['mushroom',3],emoji:'🍄',seasons:['autumn','winter'],lvl:2},
+    buckwheat:{name:'Гречка',seed:'seeds_buckwheat',days:3,yield:['buckwheat',3],emoji:'🌾',seasons:['spring','summer'],lvl:3},
+    beans:{name:'Бобы',seed:'seeds_beans',days:3,yield:['beans',4],emoji:'🫘',seasons:['summer','autumn'],lvl:3},
+    mint:{name:'Мята',seed:'seeds_mint',days:3,yield:['mint',3],emoji:'🌿',seasons:['spring','summer'],lvl:4},
+    flax:{name:'Лён',seed:'seeds_flax',days:4,yield:['flax',3],emoji:'🌾',seasons:['summer'],lvl:4},
+    olive:{name:'Олива',seed:'seeds_olive',days:5,yield:['olive',5],emoji:'🫒',seasons:['autumn'],lvl:5},
+    bamboo:{name:'Бамбук',seed:'seeds_bamboo',days:5,yield:['bamboo',3],emoji:'🎍',seasons:['summer'],lvl:5},
+    ginger:{name:'Имбирь',seed:'seeds_ginger',days:6,yield:['ginger',2],emoji:'🫚',seasons:['summer'],lvl:6},
+    cocoa:{name:'Какао',seed:'seeds_cocoa',days:7,yield:['cocoa',4],emoji:'🫘',seasons:['summer'],lvl:7},
+    coconut:{name:'Кокос',seed:'seeds_coconut',days:7,yield:['coconut',3],emoji:'🥥',seasons:['summer'],lvl:7},
+    hazelnut:{name:'Орех',seed:'seeds_hazelnut',days:7,yield:['hazelnut',4],emoji:'🌰',seasons:['autumn'],lvl:8},
+    pineapple:{name:'Ананас',seed:'seeds_pineapple',days:8,yield:['pineapple',1],emoji:'🍍',seasons:['summer'],lvl:9},
+    asparagus:{name:'Спаржа',seed:'seeds_asparagus',days:5,yield:['asparagus',3],emoji:'🌱',seasons:['spring'],lvl:12,region:'meadow'},
+    radish:{name:'Редис',seed:'seeds_radish',days:2,yield:['radish',4],emoji:'🔴',seasons:['spring','summer'],lvl:12,region:'meadow'},
+    beet:{name:'Свёкла',seed:'seeds_beet',days:4,yield:['beet',3],emoji:'🟣',seasons:['summer','autumn'],lvl:12,region:'meadow'},
+    celery:{name:'Сельдерей',seed:'seeds_celery',days:5,yield:['celery',3],emoji:'🥬',seasons:['spring','summer'],lvl:12,region:'meadow'},
+    broccoli:{name:'Брокколи',seed:'seeds_broccoli',days:4,yield:['broccoli',2],emoji:'🥦',seasons:['spring','autumn'],lvl:12,region:'meadow'},
+    artichoke:{name:'Артишок',seed:'seeds_artichoke',days:6,yield:['artichoke',2],emoji:'🌿',seasons:['summer'],lvl:12,region:'meadow'},
+    kale:{name:'Кейл',seed:'seeds_kale',days:4,yield:['kale',3],emoji:'🥬',seasons:['autumn','winter'],lvl:12,region:'meadow'},
+    parsnip:{name:'Пастернак',seed:'seeds_parsnip',days:4,yield:['parsnip',3],emoji:'🥕',seasons:['autumn','winter'],lvl:12,region:'meadow'},
+    spag_pumpkin:{name:'Тыква-спагетти',seed:'seeds_spag_pumpkin',days:6,yield:['spag_pumpkin',1],emoji:'🍝',seasons:['autumn'],lvl:12,region:'meadow'},
+    sweet_potato:{name:'Батат',seed:'seeds_sweet_potato',days:5,yield:['sweet_potato',3],emoji:'🍠',seasons:['summer','autumn'],lvl:12,region:'meadow'}
+  },
+  animals:{
+    chicken:{name:'Курица',emoji:'🐔',price:150,product:'egg',interval:1,lvl:1},
+    quail:{name:'Перепел',emoji:'🐦',price:180,product:'quail_egg',interval:1,lvl:2},
+    duck:{name:'Утка',emoji:'🦆',price:200,product:'duck_egg',interval:1,lvl:2},
+    cow:{name:'Корова',emoji:'🐄',price:400,product:'milk',interval:2,lvl:3},
+    rabbit:{name:'Кролик',emoji:'🐇',price:250,product:'fluff',interval:2,lvl:3},
+    goat:{name:'Коза',emoji:'🐐',price:350,product:'goat_milk',interval:2,lvl:4},
+    sheep:{name:'Овца',emoji:'🐑',price:300,product:'wool',interval:3,lvl:4},
+    pig:{name:'Свинья',emoji:'🐖',price:500,product:'truffle',interval:3,lvl:5},
+    owl:{name:'Сова',emoji:'🦉',price:550,product:'owl_feather',interval:2,lvl:5},
+    bee:{name:'Пчела',emoji:'🐝',price:600,product:'honey',interval:2,lvl:6},
+    goose:{name:'Гусь',emoji:'🪿',price:400,product:'goose_feather',interval:2,lvl:6},
+    snail:{name:'Улитка',emoji:'🐌',price:300,product:'snail_caviar',interval:3,lvl:6},
+    turkey:{name:'Индюк',emoji:'🦃',price:700,product:'feather',interval:3,lvl:7},
+    silkworm:{name:'Шелкопряд',emoji:'🐛',price:400,product:'silk',interval:2,lvl:7},
+    llama:{name:'Лама',emoji:'🦙',price:650,product:'llama_wool',interval:2,lvl:7},
+    peacock:{name:'Павлин',emoji:'🦚',price:800,product:'peacock_feather',interval:3,lvl:8},
+    sturgeon:{name:'Осётр',emoji:'🐟',price:1200,product:'caviar',interval:4,lvl:9},
+    camel:{name:'Верблюд',emoji:'🐫',price:900,product:'camel_milk',interval:3,lvl:9},
+    partridge:{name:'Куропатка',emoji:'🐦‍⬛',price:350,product:'partridge_egg',interval:1,lvl:12,region:'meadow'},
+    buffalo:{name:'Буйвол',emoji:'🐃',price:800,product:'buffalo_milk',interval:2,lvl:12,region:'meadow'},
+    pony:{name:'Пони',emoji:'🐎',price:700,product:'pony_hair',interval:3,lvl:12,region:'meadow'},
+    donkey:{name:'Ослик',emoji:'🫏',price:600,product:'donkey_milk',interval:2,lvl:12,region:'meadow'},
+    mule:{name:'Мул',emoji:'🐴',price:900,product:'mule_hair',interval:3,lvl:12,region:'meadow'}
+  },
+  items:{
+    wood:'🪵',stone:'🪨',fish:'🐟',berries:'🫐',herb:'🌿',iron_ore:'🔗',gold_ore:'🪙',iron_ingot:'🔩',gold_ingot:'🥇',gem:'💎',firewood:'🔥',
+    wheat:'🌾',carrot:'🥕',pumpkin:'🎃',corn:'🌽',potato:'🥔',strawberry:'🍓',apple:'🍎',watermelon:'🍉',blueberry:'🫐',garlic:'🧄',cabbage:'🥬',
+    cucumber:'🥒',pepper:'🫑',eggplant:'🍆',onion:'🧅',grape:'🍇',cherry:'🍒',peach:'🍑',tomato:'🍅',
+    rice:'🍚',barley:'🌾',rye:'🌾',oats:'🌾',hops:'🌿',sunflower:'🌻',sugarcane:'🎋',cotton:'🌸',
+    mushroom:'🍄',buckwheat:'🌾',beans:'🫘',mint:'🌿',flax:'🌾',olive:'🫒',bamboo:'🎍',ginger:'🫚',
+    cocoa:'🫘',coconut:'🥥',hazelnut:'🌰',pineapple:'🍍',
+    asparagus:'🌱',radish:'🔴',beet:'🟣',celery:'🥬',broccoli:'🥦',artichoke:'🌿',kale:'🥬',parsnip:'🥕',spag_pumpkin:'🍝',sweet_potato:'🍠',
+    daisy:'🌼',tulip:'🌷',rose:'🌹',lily:'🪷',orchid:'🪻',
+    daisy_bouquet:'💐',tulip_bouquet:'💐',rose_bouquet:'💐',lily_bouquet:'💐',orchid_bouquet:'💐',
+    egg:'🥚',duck_egg:'🥚',milk:'🥛',goat_milk:'🍼',wool:'🧶',truffle:'🍄',honey:'🍯',fluff:'☁️',feather:'🪶',
+    silk:'🧶',quail_egg:'🥚',caviar:'🐟',goose_feather:'🪶',
+    owl_feather:'🪶',snail_caviar:'🐌',llama_wool:'🧶',peacock_feather:'🪶',camel_milk:'🥛',
+    partridge_egg:'🥚',buffalo_milk:'🥛',pony_hair:'🪮',donkey_milk:'🥛',mule_hair:'🪮',
+    seeds_wheat:'🌾',seeds_carrot:'🥕',seeds_pumpkin:'🎃',seeds_corn:'🌽',seeds_potato:'🥔',seeds_strawberry:'🍓',seeds_apple:'🍎',
+    seeds_watermelon:'🍉',seeds_blueberry:'🫐',seeds_garlic:'🧄',seeds_cabbage:'🥬',seeds_cucumber:'🥒',seeds_pepper:'🫑',
+    seeds_eggplant:'🍆',seeds_onion:'🧅',seeds_grape:'🍇',seeds_cherry:'🍒',seeds_peach:'🍑',seeds_tomato:'🍅',
+    seeds_rice:'🍚',seeds_barley:'🌾',seeds_rye:'🌾',seeds_oats:'🌾',seeds_hops:'🌿',seeds_sunflower:'🌻',seeds_sugarcane:'🎋',seeds_cotton:'🌸',
+    seeds_mushroom:'🍄',seeds_buckwheat:'🌾',seeds_beans:'🫘',seeds_mint:'🌿',seeds_flax:'🌾',
+    seeds_olive:'🫒',seeds_bamboo:'🎍',seeds_ginger:'🫚',seeds_cocoa:'🫘',seeds_coconut:'🥥',
+    seeds_hazelnut:'🌰',seeds_pineapple:'🍍',
+    seeds_daisy:'🌼',seeds_tulip:'🌷',seeds_rose:'🌹',seeds_lily:'🪷',seeds_orchid:'🪻',
+    seeds_asparagus:'🌱',seeds_radish:'🔴',seeds_beet:'🟣',seeds_celery:'🥬',seeds_broccoli:'🥦',
+    seeds_artichoke:'🌿',seeds_kale:'🥬',seeds_parsnip:'🥕',seeds_spag_pumpkin:'🍝',seeds_sweet_potato:'🍠',
+    bread:'🍞',fried_eggs:'🍳',berry_pie:'🥧',butter:'🧈',cheese:'🧀',cloth:'🧵',planks:'📏',furniture:'🪑',dried_fish:'🐠',fish_oil:'🫙',
+    apple_pie:'🥧',omelette:'🍳',syrniki:'🥞',fruit_salad:'🥗',fish_sticks:'🍟',potato_bread:'🍞',
+    wine:'🍷',juice:'🧃',blueberry_pie:'🥧',garlic_bread:'🥖',wax:'🐝',pizza:'🍕',cake:'🎂',sausage:'🌭',cabbage_soup:'🍲',
+    flour:'🌫️',tomato_sauce:'🥫',pickled_cucumber:'🥒',wine_red:'🍷',wine_white:'🥂',cheese_aged:'🧀',leather:'🟫',brick:'🧱',house:'🏠',
+    strawberry_pie:'🥧',honey_pie:'🥧',carrot_pie:'🥧',fish_pie:'🥧',pumpkin_pie:'🥧',
+    apple_juice:'🧃',strawberry_juice:'🧃',blueberry_juice:'🧃',cherry_juice:'🧃',peach_juice:'🧃',grape_juice:'🍇',
+    beer:'🍺',ale:'🍻',sunflower_oil:'🫗',sugar:'🍬',clothes:'👕',silk_fabric:'🎀',quilt:'🛏️',
+    olive_oil:'🫒',candle:'🕯️',chocolate:'🍫',soap:'🧼',tea:'🍵',
+    porridge:'🥣',mead:'🍯',smoothie:'🥤',jam:'🍓',canned_veg:'🥫',
+    chocolate_cake:'🎂',scarf:'🧣',linen:'🧵',fertilizer:'🪴',bamboo_sticks:'🥢',
+    spaghetti:'🍝',sushi:'🍣',rolls:'🍱',burger:'🍔',hotdog:'🌭',
+    ice_cream:'🍦',baklava:'🥮',cupcake:'🧁',cookie:'🍪',sandwich:'🥪',
+    candy:'🍬',cream_soup:'🥣',roast:'🍖',asparagus_salad:'🥗',pumpkin_soup:'🍲'
+  },
+  prices:{
+    wheat:8,carrot:12,pumpkin:30,fish:15,berries:6,herb:8,apple:5,corn:10,potato:10,strawberry:20,firewood:15,
+    egg:15,duck_egg:20,milk:30,goat_milk:40,wool:40,iron_ore:25,gold_ore:50,iron_ingot:60,gold_ingot:120,gem:500,
+    bread:30,fried_eggs:45,berry_pie:80,butter:50,cloth:90,cheese:70,planks:15,furniture:150,dried_fish:40,fish_oil:60,
+    apple_pie:90,omelette:60,syrniki:80,fruit_salad:50,fish_sticks:70,potato_bread:45,blueberry_pie:110,
+    watermelon:45,blueberry:15,garlic:12,wine:150,garlic_bread:90,
+    truffle:200,honey:100,flour:25,wax:50,pizza:250,cake:300,sausage:180,cabbage:15,cabbage_soup:70,
+    cucumber:10,pepper:18,eggplant:25,onion:12,grape:35,cherry:20,peach:20,tomato:18,
+    daisy:18,tulip:35,rose:60,lily:90,orchid:150,
+    daisy_bouquet:90,tulip_bouquet:180,rose_bouquet:300,lily_bouquet:450,orchid_bouquet:500,
+    mushroom:15,buckwheat:12,beans:10,mint:14,flax:10,olive:30,bamboo:20,ginger:40,
+    cocoa:35,coconut:25,hazelnut:45,pineapple:80,
+    asparagus:35,radish:15,beet:18,celery:25,broccoli:30,artichoke:55,kale:22,parsnip:20,spag_pumpkin:55,sweet_potato:25,
+    partridge_egg:30,buffalo_milk:55,pony_hair:80,donkey_milk:60,mule_hair:90,
+    owl_feather:50,snail_caviar:250,llama_wool:70,peacock_feather:100,camel_milk:80,
+    olive_oil:200,candle:40,chocolate:120,soap:80,tea:65,
+    porridge:50,mead:180,smoothie:55,jam:80,canned_veg:90,
+    chocolate_cake:400,scarf:200,linen:45,fertilizer:60,bamboo_sticks:25,
+    spaghetti:120,sushi:180,rolls:150,burger:130,hotdog:90,
+    ice_cream:70,baklava:150,cupcake:80,cookie:60,sandwich:100,
+    candy:40,cream_soup:110,roast:200,asparagus_salad:90,pumpkin_soup:100,
+    fluff:30,feather:40,tomato_sauce:35,pickled_cucumber:60,wine_red:250,wine_white:300,cheese_aged:200,leather:100,
+    brick:20,house:null,
+    strawberry_pie:95,honey_pie:120,carrot_pie:85,fish_pie:100,pumpkin_pie:105,
+    apple_juice:40,strawberry_juice:45,blueberry_juice:50,cherry_juice:55,peach_juice:55,grape_juice:65,
+    seeds_wheat:10,seeds_carrot:15,seeds_pumpkin:25,seeds_corn:20,seeds_potato:15,seeds_strawberry:30,seeds_apple:40,
+    seeds_watermelon:50,seeds_blueberry:35,seeds_garlic:20,seeds_cabbage:18,seeds_cucumber:12,seeds_pepper:25,seeds_eggplant:35,
+    seeds_onion:15,seeds_grape:60,seeds_cherry:45,seeds_peach:45,seeds_tomato:22,
+    seeds_daisy:20,seeds_tulip:30,seeds_rose:45,seeds_lily:60,seeds_orchid:90,
+    seeds_asparagus:40,seeds_radish:18,seeds_beet:22,seeds_celery:30,seeds_broccoli:35,seeds_artichoke:55,seeds_kale:25,seeds_parsnip:24,seeds_spag_pumpkin:55,seeds_sweet_potato:30,
+    seeds_mushroom:20,seeds_buckwheat:18,seeds_beans:15,seeds_mint:22,seeds_flax:16,
+    seeds_olive:45,seeds_bamboo:30,seeds_ginger:50,seeds_cocoa:45,seeds_coconut:35,
+    seeds_hazelnut:60,seeds_pineapple:40,
+    rice:15,barley:10,rye:9,oats:8,hops:20,sunflower:25,sugarcane:15,cotton:20,
+    seeds_rice:22,seeds_barley:14,seeds_rye:13,seeds_oats:12,seeds_hops:30,seeds_sunflower:28,seeds_sugarcane:25,seeds_cotton:26,
+    silk:250,quail_egg:25,caviar:400,goose_feather:35,
+    beer:80,ale:120,sunflower_oil:60,sugar:50,clothes:250,silk_fabric:400,quilt:350
+  },
+  food:{
+    bread:40,fried_eggs:35,berry_pie:70,apple_pie:80,potato_bread:50,omelette:45,syrniki:60,fruit_salad:30,fish_sticks:50,
+    butter:20,fish:25,dried_fish:45,carrot:15,apple:10,berries:8,milk:15,cheese:40,corn:15,potato:10,strawberry:12,
+    watermelon:25,blueberry:8,garlic:5,wine:50,blueberry_pie:85,garlic_bread:60,truffle:30,honey:20,pizza:100,cake:100,
+    sausage:80,cabbage:15,cabbage_soup:75,cucumber:10,pepper:15,eggplant:20,onion:10,grape:12,cherry:10,peach:12,tomato:10,
+    strawberry_pie:75,honey_pie:90,carrot_pie:65,fish_pie:85,pumpkin_pie:80,
+    apple_juice:25,strawberry_juice:25,blueberry_juice:30,cherry_juice:30,peach_juice:30,grape_juice:35,
+    rice:8,barley:6,rye:6,oats:6,sugarcane:5,quail_egg:8,caviar:60,beer:30,ale:35,sunflower_oil:20,sugar:10,sunflower:5,
+    mushroom:10,buckwheat:8,beans:10,mint:5,flax:4,olive:15,bamboo:3,ginger:8,
+    cocoa:8,coconut:15,hazelnut:12,pineapple:25,
+    asparagus:15,radish:8,beet:10,celery:12,broccoli:15,artichoke:25,kale:10,parsnip:10,spag_pumpkin:25,sweet_potato:15,
+    partridge_egg:10,buffalo_milk:20,donkey_milk:18,
+    camel_milk:20,snail_caviar:60,
+    tea:30,porridge:40,mead:45,smoothie:35,jam:25,chocolate:40,canned_veg:55,chocolate_cake:100,
+    spaghetti:55,sushi:60,rolls:55,burger:55,hotdog:45,ice_cream:30,baklava:50,cupcake:35,cookie:30,sandwich:50,
+    candy:15,cream_soup:50,roast:65,asparagus_salad:45,pumpkin_soup:50
+  },
+  tools:[
+    {id:'axe',name:'Топор',desc:'+1 древесины',cost:{wood:5,stone:3},emoji:'🪓'},
+    {id:'rod',name:'Удочка',desc:'Лучше клюет',cost:{wood:4,herb:2},emoji:'🎣'},
+    {id:'scarecrow',name:'Пугало',desc:'Защита от птиц',cost:{wood:6,wheat:3},emoji:'🧙'},
+    {id:'iron_pick',name:'Кирка',desc:'Шанс руды x2',cost:{iron_ingot:2,wood:3},emoji:'⛏️'}
+  ],
+  buildings:[
+    {id:'sawmill',name:'Лесопилка',price:200,icon:'🪚',desc:'Доски и мебель',lvl:1},
+    {id:'bakery',name:'Пекарня',price:300,icon:'🍞',desc:'Хлеб и пироги',lvl:1},
+    {id:'fish_factory',name:'Рыбзавод',price:250,icon:'🐟',desc:'Вяленая рыба',lvl:2},
+    {id:'dairy',name:'Сыроварня',price:300,icon:'🧀',desc:'Масло и сыр',lvl:3},
+    {id:'spinnery',name:'Прядильня',price:350,icon:'🧵',desc:'Ткань',lvl:3},
+    {id:'flower_shop',name:'Цветочный магазин',price:400,icon:'💐',desc:'Семена и букеты',lvl:3},
+    {id:'smelter',name:'Плавильня',price:400,icon:'🔩',desc:'Слитки',lvl:4},
+    {id:'brick_factory',name:'Кирпичный завод',price:500,icon:'🧱',desc:'Кирпичи и дома',lvl:4},
+    {id:'tannery',name:'Кожевня',price:400,icon:'🟫',desc:'Кожа и колбаса',lvl:4},
+    {id:'winery',name:'Винодельня',price:600,icon:'🍷',desc:'Вино из ягод',lvl:5},
+    {id:'juice_bar',name:'Соковый бар',price:450,icon:'🧃',desc:'Соки из фруктов',lvl:5},
+    {id:'windmill',name:'Мельница',price:700,icon:'🌬️',desc:'Мука из пшеницы',lvl:6},
+    {id:'apiary',name:'Пасека',price:600,icon:'🐝',desc:'Мёд и воск',lvl:6},
+    {id:'oil_mill',name:'Оливковая мельница',price:650,icon:'🫒',desc:'Оливковое масло',lvl:6},
+    {id:'cannery',name:'Консервный завод',price:800,icon:'🥫',desc:'Соленья и соусы',lvl:7},
+    {id:'tea_house',name:'Чайный дом',price:550,icon:'🍵',desc:'Чай из мяты',lvl:7},
+    {id:'candle_factory',name:'Свечной завод',price:700,icon:'🕯️',desc:'Свечи из воска',lvl:7},
+    {id:'brewery',name:'Пивоварня',price:750,icon:'🍺',desc:'Пиво и эль',lvl:8},
+    {id:'oil_press',name:'Маслобойка',price:550,icon:'🫗',desc:'Подсолнечное масло',lvl:8},
+    {id:'sugar_refinery',name:'Сахарный завод',price:1000,icon:'🍬',desc:'Сахар из тростника',lvl:8},
+    {id:'soap_factory',name:'Мыловарня',price:800,icon:'🧼',desc:'Мыло из воска и трав',lvl:8},
+    {id:'textile',name:'Текстильная фабрика',price:900,icon:'🧵',desc:'Одежда и ткани',lvl:9},
+    {id:'chocolate_factory',name:'Шоколадная фабрика',price:1500,icon:'🍫',desc:'Шоколад и торты',lvl:9},
+    {id:'distillery',name:'Винокурня',price:1200,icon:'🥃',desc:'Элитный алкоголь',lvl:10},
+    {id:'pizzeria',name:'Пиццерия',price:1800,icon:'🍕',desc:'Спагетти, бургеры и хот-доги',lvl:12,region:'meadow'},
+    {id:'sushi_bar',name:'Суши-бар',price:2200,icon:'🍣',desc:'Суши и роллы',lvl:12,region:'meadow'},
+    {id:'confectionery',name:'Кондитерская',price:2000,icon:'🧁',desc:'Сладости и выпечка',lvl:12,region:'meadow'},
+    {id:'meat_plant',name:'Мясокомбинат',price:2500,icon:'🍖',desc:'Жаркое и деликатесы',lvl:12,region:'meadow'},
+    {id:'creamery_lux',name:'Сыроварня-люкс',price:2800,icon:'🧀',desc:'Элитные сыры и кремы',lvl:12,region:'meadow'}
+  ],
+  recipes:[
+    {id:'planks',building:'sawmill',name:'Доски',cost:{wood:2}},
+    {id:'firewood',building:'sawmill',name:'Дрова',cost:{wood:1}},
+    {id:'furniture',building:'sawmill',name:'Мебель',cost:{planks:4,cloth:1}},
+    {id:'bamboo_sticks',building:'sawmill',name:'Бамбуковые палочки',cost:{bamboo:1}},
+    {id:'dried_fish',building:'fish_factory',name:'Вяленая рыба',cost:{fish:2}},
+    {id:'fish_oil',building:'fish_factory',name:'Рыбий жир',cost:{fish:3}},
+    {id:'fish_sticks',building:'fish_factory',name:'Рыбные палочки',cost:{fish:2,wheat:1}},
+    {id:'flour',building:'windmill',name:'Мука',cost:{wheat:3}},
+    {id:'bread',building:'bakery',name:'Хлеб',cost:{flour:2,milk:1}},
+    {id:'fried_eggs',building:'bakery',name:'Яичница',cost:{egg:2}},
+    {id:'potato_bread',building:'bakery',name:'Картофельный хлеб',cost:{flour:2,potato:2}},
+    {id:'berry_pie',building:'bakery',name:'Ягодный пирог',cost:{berries:2,flour:2,egg:1,milk:1}},
+    {id:'apple_pie',building:'bakery',name:'Яблочный пирог',cost:{apple:3,flour:2,egg:1,milk:1}},
+    {id:'strawberry_pie',building:'bakery',name:'Клубничный пирог',cost:{strawberry:3,flour:2,egg:1,milk:1}},
+    {id:'honey_pie',building:'bakery',name:'Медовый пирог',cost:{honey:2,flour:2,egg:1}},
+    {id:'carrot_pie',building:'bakery',name:'Морковный пирог',cost:{carrot:3,flour:2,egg:1}},
+    {id:'fish_pie',building:'bakery',name:'Рыбный пирог',cost:{fish:2,onion:1,flour:2,egg:1}},
+    {id:'pumpkin_pie',building:'bakery',name:'Тыквенный пирог',cost:{pumpkin:1,flour:2,egg:1,milk:1}},
+    {id:'blueberry_pie',building:'bakery',name:'Голубичный пирог',cost:{blueberry:3,flour:2,egg:1,milk:1}},
+    {id:'omelette',building:'bakery',name:'Омлет',cost:{egg:2,milk:1}},
+    {id:'garlic_bread',building:'bakery',name:'Чесночный хлеб',cost:{garlic:2,flour:3}},
+    {id:'pizza',building:'bakery',name:'Пицца',cost:{flour:2,tomato_sauce:1,cheese:1}},
+    {id:'cake',building:'bakery',name:'Торт',cost:{flour:2,honey:1,milk:1,egg:2}},
+    {id:'fruit_salad',building:'bakery',name:'Фруктовый салат',cost:{apple:2,strawberry:2,berries:1}},
+    {id:'cabbage_soup',building:'bakery',name:'Щи',cost:{cabbage:2,potato:2,carrot:1}},
+    {id:'porridge',building:'bakery',name:'Гречневая каша',cost:{buckwheat:2,milk:1}},
+    {id:'butter',building:'dairy',name:'Масло',cost:{milk:2}},
+    {id:'cheese',building:'dairy',name:'Сыр',cost:{goat_milk:3}},
+    {id:'cheese_aged',building:'dairy',name:'Выдержанный сыр',cost:{cheese:2}},
+    {id:'syrniki',building:'dairy',name:'Сырники',cost:{cheese:1,egg:1,flour:1}},
+    {id:'cloth',building:'spinnery',name:'Ткань',cost:{wool:3}},
+    {id:'linen',building:'spinnery',name:'Льняная ткань',cost:{flax:2}},
+    {id:'iron_ingot',building:'smelter',name:'Железный слиток',cost:{iron_ore:2}},
+    {id:'gold_ingot',building:'smelter',name:'Золотой слиток',cost:{gold_ore:2}},
+    {id:'brick',building:'brick_factory',name:'Кирпич',cost:{stone:3}},
+    {id:'house',building:'brick_factory',name:'Дом',cost:{planks:10,brick:10}},
+    {id:'wine',building:'winery',name:'Вино',cost:{grape:5}},
+    {id:'wine_red',building:'winery',name:'Красное вино',cost:{cherry:5,grape:2}},
+    {id:'apple_juice',building:'juice_bar',name:'Яблочный сок',cost:{apple:3}},
+    {id:'strawberry_juice',building:'juice_bar',name:'Клубничный сок',cost:{strawberry:3}},
+    {id:'blueberry_juice',building:'juice_bar',name:'Голубичный сок',cost:{blueberry:4}},
+    {id:'cherry_juice',building:'juice_bar',name:'Вишневый сок',cost:{cherry:4}},
+    {id:'peach_juice',building:'juice_bar',name:'Персиковый сок',cost:{peach:4}},
+    {id:'grape_juice',building:'juice_bar',name:'Виноградный сок',cost:{grape:4}},
+    {id:'smoothie',building:'juice_bar',name:'Смузи',cost:{berries:2,milk:1}},
+    {id:'wax',building:'apiary',name:'Воск',cost:{honey:2}},
+    {id:'tomato_sauce',building:'cannery',name:'Томатный соус',cost:{tomato:5,onion:1,garlic:1}},
+    {id:'pickled_cucumber',building:'cannery',name:'Соленые огурцы',cost:{cucumber:3,garlic:1,herb:1}},
+    {id:'jam',building:'cannery',name:'Варенье',cost:{berries:3,sugar:1}},
+    {id:'canned_veg',building:'cannery',name:'Овощные консервы',cost:{cucumber:2,tomato:1,garlic:1}},
+    {id:'wine_white',building:'distillery',name:'Белое вино',cost:{peach:5,apple:2}},
+    {id:'beer',building:'brewery',name:'Пиво',cost:{barley:3,hops:2}},
+    {id:'ale',building:'brewery',name:'Эль',cost:{barley:4,hops:3,rye:2}},
+    {id:'mead',building:'brewery',name:'Медовуха',cost:{honey:3,hops:2}},
+    {id:'sunflower_oil',building:'oil_press',name:'Подсолнечное масло',cost:{sunflower:5}},
+    {id:'silk_fabric',building:'textile',name:'Шёлковая ткань',cost:{silk:4}},
+    {id:'clothes',building:'textile',name:'Одежда',cost:{cotton:5,silk:2}},
+    {id:'quilt',building:'textile',name:'Одеяло',cost:{wool:4,fluff:3,silk:1}},
+    {id:'scarf',building:'textile',name:'Тёплый шарф',cost:{flax:3,wool:2}},
+    {id:'sugar',building:'sugar_refinery',name:'Сахар',cost:{sugarcane:4}},
+    {id:'leather',building:'tannery',name:'Кожа',cost:{wool:3,fluff:2}},
+    {id:'sausage',building:'tannery',name:'Колбаса',cost:{truffle:1,leather:1}},
+    {id:'fertilizer',building:'tannery',name:'Удобрение',cost:{mushroom:3,herb:2}},
+    {id:'olive_oil',building:'oil_mill',name:'Оливковое масло',cost:{olive:5}},
+    {id:'tea',building:'tea_house',name:'Чай',cost:{mint:3,herb:1}},
+    {id:'candle',building:'candle_factory',name:'Свеча',cost:{wax:2}},
+    {id:'soap',building:'soap_factory',name:'Мыло',cost:{wax:1,herb:2}},
+    {id:'chocolate',building:'chocolate_factory',name:'Шоколад',cost:{cocoa:3,milk:1,sugar:1}},
+    {id:'chocolate_cake',building:'chocolate_factory',name:'Шоколадный торт',cost:{chocolate:2,flour:2,milk:1,egg:1}},
+    {id:'daisy_bouquet',building:'flower_shop',name:'Букет ромашек',cost:{daisy:3},lvl:3},
+    {id:'tulip_bouquet',building:'flower_shop',name:'Букет тюльпанов',cost:{tulip:3},lvl:4},
+    {id:'rose_bouquet',building:'flower_shop',name:'Букет роз',cost:{rose:3},lvl:5},
+    {id:'lily_bouquet',building:'flower_shop',name:'Букет лилий',cost:{lily:3},lvl:6},
+    {id:'orchid_bouquet',building:'flower_shop',name:'Букет орхидей',cost:{orchid:1},lvl:7},
+    {id:'spaghetti',building:'pizzeria',name:'Спагетти',cost:{flour:3,tomato_sauce:1,cheese:1}},
+    {id:'burger',building:'pizzeria',name:'Бургер',cost:{bread:2,sausage:1,cheese:1}},
+    {id:'hotdog',building:'pizzeria',name:'Хот-дог',cost:{bread:1,sausage:1}},
+    {id:'sandwich',building:'pizzeria',name:'Сэндвич',cost:{bread:1,cheese:1,sausage:1}},
+    {id:'sushi',building:'sushi_bar',name:'Суши',cost:{rice:2,fish:1}},
+    {id:'rolls',building:'sushi_bar',name:'Роллы',cost:{rice:3,fish:2,cucumber:1}},
+    {id:'ice_cream',building:'confectionery',name:'Мороженое',cost:{milk:2,sugar:1}},
+    {id:'baklava',building:'confectionery',name:'Пахлава',cost:{flour:2,honey:2,hazelnut:2}},
+    {id:'cupcake',building:'confectionery',name:'Кекс',cost:{flour:2,egg:1,butter:1}},
+    {id:'cookie',building:'confectionery',name:'Печенье',cost:{flour:2,sugar:1,butter:1,egg:1}},
+    {id:'candy',building:'confectionery',name:'Конфета',cost:{sugar:2,cocoa:1}},
+    {id:'roast',building:'meat_plant',name:'Жаркое',cost:{potato:3,sausage:2,carrot:1}},
+    {id:'cream_soup',building:'meat_plant',name:'Крем-суп',cost:{potato:2,milk:2,onion:1}},
+    {id:'asparagus_salad',building:'creamery_lux',name:'Салат из спаржи',cost:{asparagus:3,tomato:1,herb:1}},
+    {id:'pumpkin_soup',building:'creamery_lux',name:'Тыквенный суп',cost:{spag_pumpkin:1,milk:1,herb:1}}
+  ],
+  events:{
+    easter:{name:'🌱 Пасха',desc:'Кролики и пасхальные цветы',priceMultiplier:1.5,start:{month:4,day:10},end:{month:4,day:20},crops:{easter_flower:{name:'Пасхальный цветок',seed:'seeds_easter_flower',days:2,yield:['easter_flower',2],emoji:'🌷',seasons:['spring']}},animals:{rabbit:{name:'Кролик',emoji:'🐇',price:400,product:'easter_egg',interval:1}},items:{easter_flower:'🌷',easter_egg:'🥚',seeds_easter_flower:'🌷'}},
+    kupala:{name:'🔥 Иван Купала',desc:'Светлячки и папоротник',priceMultiplier:2,start:{month:7,day:5},end:{month:7,day:12},crops:{fern:{name:'Папоротник',seed:'seeds_fern',days:3,yield:['fern_flower',1],emoji:'🌿',seasons:['summer']}},animals:{firefly:{name:'Светлячок',emoji:'✨',price:500,product:'glow_dust',interval:1}},items:{fern_flower:'💮',glow_dust:'🌟',seeds_fern:'🌿'}},
+    harvest:{name:'🌻 Урожай',desc:'Индюки и подсолнухи',priceMultiplier:1.8,start:{month:9,day:20},end:{month:9,day:30},crops:{sunflower_ev:{name:'Подсолнух',seed:'seeds_sunflower',days:3,yield:['sunflower_seeds',3],emoji:'🌻',seasons:['autumn']}},animals:{turkey:{name:'Индюк',emoji:'🦃',price:600,product:'feather',interval:2}},items:{sunflower_seeds:'🌻',feather:'🪶',seeds_sunflower:'🌻'}},
+    halloween:{name:'🎃 Хэллоуин',desc:'Летучие мыши и тыквы',priceMultiplier:2,start:{month:10,day:25},end:{month:11,day:1},crops:{hell_pumpkin:{name:'Адская тыква',seed:'seeds_hell_pumpkin',days:3,yield:['hell_pumpkin',1],emoji:'👹',seasons:['autumn']}},animals:{bat:{name:'Летучая мышь',emoji:'🦇',price:500,product:'candy',interval:1}},items:{hell_pumpkin:'👹',candy:'🍬',seeds_hell_pumpkin:'👹'}},
+    new_year:{name:'🎄 Новый год',desc:'Олени и снежные ягоды',priceMultiplier:2,start:{month:12,day:25},end:{month:1,day:10},crops:{snowberry:{name:'Снежная ягода',seed:'seeds_snowberry',days:2,yield:['snowberry',2],emoji:'❄️',seasons:['winter']}},animals:{deer:{name:'Северный олень',emoji:'🦌',price:600,product:'gift',interval:2}},items:{snowberry:'❄️',gift:'🎁',seeds_snowberry:'❄️'}}
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   ACHIEVEMENTS · 18 ключевых достижений (сокращено с 35)
+   ═══════════════════════════════════════════════════════════════════ */
+const ACHIEVEMENTS=[
+  {id:'first_harvest',name:'Первый урожай',icon:'🌾',desc:'Собрать 5 культур',reward:50,avatar:null,check:s=>(s.stats.cropsHarvested||0)>=5},
+  {id:'rich_man',name:'Богач',icon:'💰',desc:'Накопить 1000 золота',reward:200,avatar:'🤵',check:s=>s.gold>=1000},
+  {id:'builder',name:'Строитель',icon:'🏗️',desc:'Построить 1 здание',reward:150,avatar:'👷',check:s=>Object.values(s.buildings||{}).filter(Boolean).length>=1},
+  {id:'farmer',name:'Мастер-фермер',icon:'🚜',desc:'Собрать 100 культур',reward:500,avatar:'👨‍🌾',check:s=>(s.stats.cropsHarvested||0)>=100},
+  {id:'survivor',name:'Выживший',icon:'🌅',desc:'Прожить 30 дней',reward:150,avatar:null,check:s=>s.day>=30},
+  {id:'level_10',name:'Легенда',icon:'🌟',desc:'Накопить 5000 золота',reward:500,avatar:'🦸',check:s=>s.gold>=5000},
+  {id:'zoo_keeper',name:'Смотритель зоопарка',icon:'🦁',desc:'Содержать 10 животных',reward:300,avatar:'🦁',check:s=>(s.animals||[]).length>=10},
+  {id:'empire',name:'Империя',icon:'🏭',desc:'Построить 10 зданий',reward:1000,avatar:'🏭',check:s=>Object.values(s.buildings||{}).filter(Boolean).length>=10},
+  {id:'florist',name:'Флорист',icon:'🌹',desc:'Построить цветочный магазин',reward:250,avatar:'🌸',check:s=>!!s.buildings.flower_shop},
+  {id:'lvl_5',name:'Опытный',icon:'⭐',desc:'Достичь 5 уровня',reward:200,avatar:null,check:s=>s.level>=5},
+  {id:'lvl_10',name:'Мастер',icon:'⭐⭐',desc:'Достичь 10 уровня',reward:500,avatar:'🏅',check:s=>s.level>=10},
+  {id:'lvl_12',name:'Хозяин Лугов',icon:'🏞️',desc:'Достичь 12 уровня',reward:800,avatar:'🏞️',check:s=>s.level>=12},
+  {id:'chocolate_lover',name:'Шоколадный гурман',icon:'🍫',desc:'Построить шоколадную фабрику',reward:500,avatar:'🍫',check:s=>!!s.buildings.chocolate_factory},
+  {id:'pizzaiolo',name:'Пиццайоло',icon:'🍕',desc:'Построить пиццерию',reward:400,avatar:'🍕',check:s=>!!s.buildings.pizzeria},
+  {id:'streak_7',name:'Неделя подряд',icon:'🎁',desc:'Забрать 7 ежедневных наград',reward:500,avatar:'🎁',check:s=>(s.daily?.streak||0)>=7},
+  {id:'meadow_farmer',name:'Фермер Лугов',icon:'🌾',desc:'Собрать 5 культур Лугов',reward:600,avatar:'🌾',check:s=>Object.keys(DB.crops).filter(k=>DB.crops[k].region==='meadow').reduce((sum,k)=>sum+((s.stats.cropsByType&&s.stats.cropsByType[DB.crops[k].yield[0]])||0),0)>=5},
+  {id:'oil_baron',name:'Оливковый барон',icon:'🫒',desc:'Построить оливковую мельницу',reward:250,avatar:'🫒',check:s=>!!s.buildings.oil_mill},
+  {id:'exotic_farmer',name:'Экзотический фермер',icon:'🐛',desc:'Купить шелкопряда и осетра',reward:400,avatar:'🐛',check:s=>(s.animals||[]).some(a=>a.type==='silkworm')&&(s.animals||[]).some(a=>a.type==='sturgeon')}
+];
+
+const ONE_TIME_CODES={'Problem':50,'Bandit666':50,'linkovvi':50,'CHIKI':150,'homeing234':50,'DenisPlay53':150};
+const GAME_AVATARS={
+  'Mario':'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M6 1h4v2H6zM4 3h8v2H4zM2 5h12v4H2z" fill="%23e52521"/><path d="M6 5h4v4H6z" fill="%23fff"/><path d="M4 9h8v4H4z" fill="%23fbd000"/></svg>',
+  'Steve':'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M6 2h4v4H6z" fill="%2300ffff"/><path d="M2 6h2v8H2zM12 6h2v8h-2z" fill="%238b5a2b"/><path d="M4 14h8v2H4z" fill="%238b5a2b"/></svg>',
+  'Link':'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M6 2h4v10H6z" fill="%23c0c0c0"/><path d="M4 12h8v2H4z" fill="%23ffd700"/><path d="M7 1h2v2H7z" fill="%238b4513"/></svg>',
+  'Pacman':'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4 2h8v2H4zM2 4h2v8H2zM12 4h2v8h-2zM4 12h8v2H4z" fill="%23ff0000"/><path d="M6 6h2v2H6zM10 6h2v2h-2z" fill="%23fff"/></svg>',
+  'Impostor':'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4 2h8v12H4z" fill="%23ff0000"/><path d="M4 10h2v2H4zM10 10h2v2h-2z" fill="%23fff"/></svg>',
+  'Doom':'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M2 6h12v2H2zM2 4h2v4H2zM12 4h2v4h-2z" fill="%23555"/><path d="M6 8h4v4H6z" fill="%238b4513"/></svg>',
+  'Chicken':'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4 4h8v8H4z" fill="%23fff"/><path d="M6 2h4v2H6zM10 2h2v2h-2z" fill="%23ffcc00"/></svg>',
+  'Rocket':'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4 2h8v2H4zM2 4h2v6H2zM12 4h2v6h-2zM4 10h2v2H4zM10 10h2v2h-2z" fill="%2300ff00"/></svg>',
+  'ShadowFarmer':'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M4 4h8v2H4zM2 6h12v8H2z" fill="%23111"/><path d="M5 8h2v2H5zM9 8h2v2H9z" fill="%23ff0000"/><path d="M8 2l-2 2h4z" fill="%23111"/></svg>'
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   AUDIO · Звуковой движок
+   ═══════════════════════════════════════════════════════════════════ */
+const AudioEngine={
+  ctx:null,muted:false,ambientSource:null,ambientGain:null,
+  init(){if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)();this.ambientGain=this.ctx.createGain();this.ambientGain.connect(this.ctx.destination);this.ambientGain.gain.value=0.07}catch(e){console.warn('Audio init failed:',e)}}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume()},
+  toggle(){this.init();this.muted=!this.muted;document.getElementById('sound-btn').textContent=this.muted?'🔇':'🔊';if(this.muted)this._stopAmbient();else{const w=(window.Game&&Game.state)?Game.state.weather:'sunny';this.playAmbient(w)}},
+  _stopAmbient(){if(this.ambientSource){try{this.ambientSource.stop()}catch(e){}this.ambientSource=null}},
+  playSFX(type){if(this.muted||!this.ctx)return;try{const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.connect(g);g.connect(this.ctx.destination);const t=this.ctx.currentTime;
+    if(type==='click'){o.type='sine';o.frequency.setValueAtTime(600,t);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.start();o.stop(t+.1)}
+    else if(type==='harvest'){o.type='triangle';o.frequency.setValueAtTime(800,t);o.frequency.exponentialRampToValueAtTime(1200,t+.1);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.start();o.stop(t+.2)}
+    else if(type==='coin'){o.type='square';o.frequency.setValueAtTime(1000,t);o.frequency.setValueAtTime(1500,t+.1);g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start();o.stop(t+.3)}
+    else if(type==='chop'){o.type='sawtooth';o.frequency.setValueAtTime(100,t);g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+.1);o.start();o.stop(t+.1)}
+    else if(type==='sell'){o.type='sine';o.frequency.setValueAtTime(1200,t);o.frequency.exponentialRampToValueAtTime(1800,t+.08);o.frequency.exponentialRampToValueAtTime(1400,t+.16);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.start();o.stop(t+.25)}
+    else if(type==='buy'){o.type='triangle';o.frequency.setValueAtTime(400,t);o.frequency.exponentialRampToValueAtTime(600,t+.1);g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.start();o.stop(t+.15)}
+    else if(type==='levelup'){o.type='sine';o.frequency.setValueAtTime(500,t);o.frequency.exponentialRampToValueAtTime(1000,t+.15);o.frequency.exponentialRampToValueAtTime(1500,t+.3);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.start();o.stop(t+.5)}
+    else if(type==='error'){o.type='sawtooth';o.frequency.setValueAtTime(200,t);o.frequency.exponentialRampToValueAtTime(100,t+.1);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.start();o.stop(t+.2)}
+  }catch(e){}},
+  playAmbient(weather){if(this.muted||!this.ctx)return;this._stopAmbient();if(!weather||weather==='sunny')return;try{const bs=this.ctx.sampleRate*2,buf=this.ctx.createBuffer(1,bs,this.ctx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<bs;i++)d[i]=Math.random()*2-1;this.ambientSource=this.ctx.createBufferSource();this.ambientSource.buffer=buf;this.ambientSource.loop=true;const f=this.ctx.createBiquadFilter();if(weather==='rain'){f.type='lowpass';f.frequency.value=1000}else if(weather==='snow'){f.type='lowpass';f.frequency.value=300}else if(weather==='windy'){f.type='bandpass';f.frequency.value=400;f.Q.value=5}this.ambientSource.connect(f);f.connect(this.ambientGain);this.ambientSource.start()}catch(e){}}
+};
+
+const Cheats={
+  activate(code){
+    if(!code)return;const S=Game.state;if(!S)return;if(!S.cheats)S.cheats={sixSeven:false,eventsUnlocked:false,godMode:false};
+    if(code==='Airman22876'){S.cheats.godMode=true;S.cheats.eventsUnlocked=true;S.gold+=999999;UI.setEventsNav(true);UI.toast('👑 Режим Бога! +999,999 💰')}
+    else if(code==='SixSeven'){S.cheats.sixSeven=true;UI.toast('🎉 Аватарка 67!')}
+    else if(GAME_AVATARS[code]!==undefined){
+      const av=GAME_AVATARS[code];
+      if(!S.unlocked_avatars)S.unlocked_avatars=[];
+      if(!S.unlocked_avatars.includes(av)){S.unlocked_avatars.push(av);S.avatar=av;UI.toast(`🎮 Аватар: ${code}!`)}
+      else UI.toast('Уже разблокирован!')
+    }
+    else if(ONE_TIME_CODES[code]!==undefined){if(!S.used_codes)S.used_codes=[];if(S.used_codes.includes(code))return UI.toast('Промокод использован!');S.gold+=ONE_TIME_CODES[code];S.used_codes.push(code);UI.toast(`💰 +${ONE_TIME_CODES[code]} золота!`)}
+    else return UI.toast('Неверный код');
+    document.getElementById('cheat-input').value='';Game.save();UI.update();UI.updateAvatarPreview();UI.renderUnlockedAvatars();
+  }
+};
+
+const Auth={
+  user:null,
+  init(){const saved=localStorage.getItem('hutor_user');if(saved){try{this.user=JSON.parse(saved)}catch(e){localStorage.removeItem('hutor_user');return}this._enterApp()}},
+  login(isGuest){const name=document.getElementById('username-input').value.trim();if(!isGuest&&!name)return UI.toast('Введите имя!');if(!isGuest&&name.length<2)return UI.toast('Короткое имя');this.user={name:isGuest?'guest':name.toLowerCase(),isGuest};localStorage.setItem('hutor_user',JSON.stringify(this.user));this._enterApp()},
+  _enterApp(){document.getElementById('login-screen').classList.add('hidden');document.getElementById('app').style.display='flex';Game.load();AudioEngine.init();if(Game.state)AudioEngine.playAmbient(Game.state.weather)},
+  logout(){localStorage.removeItem('hutor_user');location.reload()}
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   UI · Рендер и взаимодействие
+   ═══════════════════════════════════════════════════════════════════ */
+const UI={
+  currentTab:'farm',currentShopTab:'seeds',_tipClosed:false,_sortMode:'default',
+  setEventsNav(v){const n=document.getElementById('nav-events');if(n)n.style.display=v?'flex':'none'},
+  closeModal(id){AudioEngine.playSFX('click');document.getElementById(id).classList.add('hidden')},
+  switchTab(tab){
+    AudioEngine.playSFX('click');this.currentTab=tab;
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    const p=document.getElementById(`tab-${tab}`);if(p)p.classList.add('active');
+    const b=document.querySelector(`.nav-btn[onclick="UI.switchTab('${tab}')"]`);if(b)b.classList.add('active');
+    this.update();
+  },
+  switchShopTab(tab){
+    AudioEngine.playSFX('click');this.currentShopTab=tab;
+    document.querySelectorAll('#tab-shop .shop-tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('#tab-shop .shop-content').forEach(c=>c.classList.remove('active'));
+    const t=document.querySelector(`#tab-shop .shop-tab[onclick="UI.switchShopTab('${tab}')"]`);if(t)t.classList.add('active');
+    const c=document.getElementById(`shop-${tab}-content`);if(c)c.classList.add('active');
+  },
+  switchFlowerTab(tab){AudioEngine.playSFX('click');document.querySelectorAll('.flower-tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===tab));document.querySelectorAll('.flower-content').forEach(c=>c.classList.toggle('active',c.dataset.tab===tab))},
+  setSort(v){this._sortMode=v;this.renderShop()},
+  openSettings(){AudioEngine.playSFX('click');document.getElementById('modal-settings').classList.remove('hidden');this.updateAvatarPreview();this.renderUnlockedAvatars();document.getElementById('ui-profile-name').textContent=Auth.user.isGuest?'Гость':Auth.user.name},
+  closeSettings(){AudioEngine.playSFX('click');document.getElementById('modal-settings').classList.add('hidden')},
+  openDaily(){AudioEngine.playSFX('click');document.getElementById('modal-daily').classList.remove('hidden');Game.renderDailyModal()},
+  openLottery(){AudioEngine.playSFX('click');document.getElementById('modal-lottery').classList.remove('hidden');document.getElementById('lottery-result').textContent=''},
+  toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('hutor_theme',document.body.classList.contains('light')?'light':'dark');UI.toast(document.body.classList.contains('light')?'☀️ Светлая тема':'🌙 Тёмная тема')},
+  updateAvatarPreview(){
+    const ip=document.getElementById('settings-avatar-preview'),d67=document.getElementById('settings-67-preview'),de=document.getElementById('settings-emoji-preview'),b67=document.getElementById('btn-use-67');
+    ip.style.display='none';d67.style.display='none';de.style.display='none';
+    const S=Game.state;
+    if(S.avatar){
+      if(S.avatar.startsWith('data:image')){
+        // Безопасная установка src (с URL-кодированием SVG)
+        ip.src=safeSvgUri(S.avatar);
+        ip.style.display='block';
+      }
+      else{de.textContent=S.avatar;de.style.display='flex'}
+    }
+    else if(S.cheats&&S.cheats.sixSeven){d67.style.display='flex'}
+    b67.style.display=(S.cheats&&S.cheats.sixSeven)?'inline-block':'none';
+  },
+  renderUnlockedAvatars(){
+    const grid=document.getElementById('unlocked-avatars-grid');grid.innerHTML='';
+    const base=['🧑‍🌾','👨‍💻','👩‍🌾','🐺','🦊','🐻'];const all=[...base];const S=Game.state;
+    if(S.unlocked_avatars)S.unlocked_avatars.forEach(av=>{if(!all.includes(av))all.push(av)});
+    all.forEach(av=>{
+      const div=document.createElement('div');
+      div.style.cssText='width:38px;height:38px;border-radius:50%;background:#111;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;overflow:hidden;';
+      if(av.startsWith('data:image')){
+        // Используем <img> с безопасным src (URL-кодирование SVG!)
+        const img=document.createElement('img');
+        img.src=safeSvgUri(av);
+        img.alt='';
+        img.style.cssText='width:100%;height:100%;object-fit:cover;image-rendering:pixelated;';
+        div.appendChild(img);
+      } else {
+        div.textContent=av;
+      }
+      div.onclick=()=>{AudioEngine.playSFX('click');S.avatar=av;Game.save();UI.update();UI.updateAvatarPreview();UI.toast('Аватар изменён!')};
+      grid.appendChild(div)
+    })
+  },
+  toast(msg){const c=document.getElementById('toast-container');const el=document.createElement('div');el.className='toast';el.textContent=msg;c.appendChild(el);setTimeout(()=>el.remove(),2600)},
+  floatText(text,x,y){const el=document.createElement('div');el.className='floating-text';el.textContent=text;el.style.left=x+'px';el.style.top=y+'px';document.body.appendChild(el);setTimeout(()=>el.remove(),1000)},
+  hideTip(){this._tipClosed=true;const b=document.getElementById('tips-box');if(b)b.style.display='none'},
+  bump(el){if(!el)return;el.classList.add('bump');setTimeout(()=>el.classList.remove('bump'),200)},
+  update(){
+    if(!Game.state)return;const S=Game.state;
+    const avImg=document.getElementById('ui-avatar'),av67=document.getElementById('ui-avatar-67'),avE=document.getElementById('ui-avatar-emoji');
+    avImg.style.display='none';av67.style.display='none';avE.style.display='none';
+    if(S.avatar){
+      if(S.avatar.startsWith('data:image')){
+        avImg.src=safeSvgUri(S.avatar);avImg.style.display='block';
+      }
+      else{avE.textContent=S.avatar;avE.style.display='block'}
+    }
+    else if(S.cheats&&S.cheats.sixSeven)av67.style.display='block';
+    const season=Game.getSeason(S.date.month);
+    const sE=season==='winter'?'❄️':season==='spring'?'🌸':season==='summer'?'☀️':'🍂';
+    let wE='☀️';if(S.weather==='rain')wE='🌧️';if(S.weather==='snow')wE='🌨️';if(S.weather==='windy')wE='🍂';
+    document.getElementById('date-text').textContent=`${S.date.day} ${MONTHS_GENITIVE[S.date.month-1]} · ${sE} ${wE}`;
+    document.getElementById('level-text').textContent=`⭐ Ур. ${S.level}`;
+    const expN=CONFIG.LEVEL_CURVE(S.level);
+    document.getElementById('exp-text').textContent=`${S.exp}/${expN} XP`;
+    document.getElementById('exp-fill').style.width=Math.min(100,(S.exp/expN)*100)+'%';
+    const isGod=S.cheats&&S.cheats.godMode;
+    if(isGod){['ui-energy','ui-hp','ui-hunger'].forEach(id=>{const el=document.getElementById(id);el.textContent='∞';el.classList.add('infinite')});['bar-energy','bar-hp','bar-hunger'].forEach(id=>document.getElementById(id).style.width='100%')}
+    else{['ui-energy','ui-hp','ui-hunger'].forEach(id=>document.getElementById(id).classList.remove('infinite'));document.getElementById('ui-energy').textContent=Math.floor(S.energy);document.getElementById('ui-hp').textContent=S.hp;document.getElementById('ui-hunger').textContent=S.hunger;document.getElementById('bar-energy').style.width=Math.min(100,(S.energy/CONFIG.ENERGY_MAX)*100)+'%';document.getElementById('bar-hp').style.width=(S.hp/CONFIG.HP_MAX*100)+'%';document.getElementById('bar-hunger').style.width=(S.hunger/CONFIG.HUNGER_MAX*100)+'%'}
+    const goldEl=document.getElementById('ui-gold'),gemsEl=document.getElementById('ui-gems');
+    if(goldEl.textContent!==String(S.gold)){goldEl.textContent=S.gold;this.bump(goldEl)}
+    if(gemsEl.textContent!==String(S.gems)){gemsEl.textContent=S.gems;this.bump(gemsEl)}
+    const dailyBtn=document.getElementById('daily-btn');
+    if(Game.canClaimDaily())dailyBtn.classList.remove('hidden');else dailyBtn.classList.add('hidden');
+    this.renderTips();this.renderQuest();this.renderFarm();this.renderCraft();this.renderMap();this.renderShop();this.renderInv();this.renderEvents();this.renderAchievements();this.renderWeather();this.checkWeeklyEvent();
+  },
+  renderTips(){const b=document.getElementById('tips-box');if(!b)return;if(this._tipClosed){b.style.display='none';return}const S=Game.state;if(S.day>3){b.style.display='none';return}b.style.display='flex';document.getElementById('tip-text').textContent=TIPS[(S.day-1)%TIPS.length]},
+  checkWeeklyEvent(){const isMonday=new Date().getDay()===1;const btn=document.getElementById('event-btn');if(btn)btn.style.display=isMonday?'inline-block':'none'},
+  renderWeather(){const l=document.getElementById('weather-layer');const w=Game.state.weather;l.style.display='block';if(l.dataset.currentWeather===w)return;l.dataset.currentWeather=w;l.innerHTML='';if(w==='rain'){for(let i=0;i<40;i++){const d=document.createElement('div');d.className='raindrop';d.style.left=Math.random()*100+'%';d.style.animationDuration=(.4+Math.random()*.3)+'s';d.style.animationDelay=Math.random()*.5+'s';l.appendChild(d)}}else if(w==='snow'){for(let i=0;i<30;i++){const d=document.createElement('div');d.className='snowflake';d.textContent='❄️';d.style.left=Math.random()*100+'%';d.style.animationDuration=(3+Math.random()*2)+'s';d.style.animationDelay=Math.random()*3+'s';l.appendChild(d)}}else if(w==='windy'){for(let i=0;i<15;i++){const d=document.createElement('div');d.className='leaf';d.textContent='🍂';d.style.left=Math.random()*100+'%';d.style.animationDuration=(4+Math.random()*2)+'s';d.style.animationDelay=Math.random()*4+'s';l.appendChild(d)}}},
+  renderQuest(){
+    const board=document.getElementById('quest-board'),text=document.getElementById('quest-text'),icon=document.getElementById('quest-icon'),btn=document.getElementById('quest-btn');
+    const S=Game.state;
+    if(!S.mayorQuest){const items=Object.keys(DB.items).filter(k=>DB.prices[k]&&DB.prices[k]>0&&!k.startsWith('seeds_')&&k!=='gem'&&k!=='house');const item=items[Math.floor(Math.random()*items.length)];const req=Math.floor(Math.random()*10)+5;S.mayorQuest={item,req,rewardGold:req*(DB.prices[item]||10)*2,rewardGem:Math.random()<.2?1:0};Game.save()}
+    const q=S.mayorQuest,have=S.inv[q.item]||0;
+    board.style.display='flex';icon.textContent='🏛️';
+    text.innerHTML=`Мэр просит: ${renderIcon(q.item)} <b>${Game.getItemName(q.item)}</b> (${have}/${q.req})<br><span style="color:var(--gold);font-size:10px;">Награда: ${q.rewardGold} 💰 ${q.rewardGem?'+ 1 💎':''}</span>`;
+    if(have>=q.req){btn.disabled=false;btn.style.display='block'}else{btn.disabled=true;btn.style.display='none'}
+  },
+  renderFarm(){
+    const S=Game.state,avail=Game.getAvailableCrops();
+    document.getElementById('plots-header').textContent=`🌱 Грядки (${S.plots.length})`;
+    document.getElementById('farm-grid').innerHTML=S.plots.map((p,i)=>{
+      if(!p||p.locked)return `<div class="plot locked"><div style="font-size:16px;margin-bottom:2px;">🔒</div><button class="gold" onclick="Game.buyPlot(${i})" style="font-size:8px;padding:2px 4px;">${CONFIG.PLOT_PRICE}💰</button></div>`;
+      if(!p.crop){
+        let seeds='';
+        for(const k in avail){
+          const c=avail[k];
+          if(!Game.canPlantCrop(k))continue;
+          if((S.inv[c.seed]||0)>0){
+            const emoji=DB.items[c.seed]||c.emoji||'🌱';
+            seeds+=`<button class="seed-btn" onclick="Game.plant(${i}, '${k}')">${emoji}<span>${S.inv[c.seed]}</span></button>`
+          }
+        }
+        return `<div class="plot"><div class="plot-emoji">🟫</div><div class="plot-name">Пусто</div><div class="seed-actions">${seeds||'<span style="color:#666;font-size:7px;">Нет семян</span>'}</div></div>`
+      }
+      const c=avail[p.crop];if(!c){p.crop=null;p.days=0;return `<div class="plot"><div class="plot-emoji">🟫</div><div class="plot-name">Очищено</div></div>`}
+      const prog=Math.min(100,Math.round((p.days/c.days)*100));
+      if(p.days>=c.days)return `<div class="plot ready" onclick="Game.harvest(${i})"><div class="plot-emoji">${c.emoji}</div><div class="plot-name">Созрело!</div><button class="gold" style="padding:2px;font-size:8px;">Собрать</button></div>`;
+      const st=['🌱','🌿','🌸'][Math.min(2,Math.floor((p.days/c.days)*3))];
+      return `<div class="plot"><div class="plot-emoji">${st}</div><div class="plot-name">${c.name}</div><div class="progress-bar"><div class="progress-fill" style="background:var(--green);width:${prog}%"></div></div><div style="font-size:8px;color:#aaa;">${c.days-p.days} дн.</div></div>`
+    }).join('');
+    const grid=document.getElementById('animal-grid');
+    if(!S.animals.length)grid.innerHTML='<div style="grid-column:1/-1;text-align:center;color:#666;font-size:11px;padding:14px;">Животных нет. Купите первого! 🐄</div>';
+    else grid.innerHTML=S.animals.map((a,i)=>{const d=Game.getAnimalData(a.type);if(!d)return '';const hungry=a.daysWithoutFood>0;return `<div class="animal-card ${a.fed?'fed':hungry?'hungry':''}"><div class="animal-emoji">${d.emoji}</div><div style="font-size:10px;font-weight:700;">${d.name}</div><div style="font-size:9px;color:#aaa;margin:2px 0;">Голоден: ${a.daysWithoutFood}/2</div>${a.fed?'<div style="color:var(--green);font-size:9px;">Сытый</div>':`<button class="ghost animal-btn" onclick="Game.feed(${i})">Кормить 🌾</button>`}</div>`}).join('')
+  },
+  renderCraft(){
+    const S=Game.state;
+    document.getElementById('craft-list').innerHTML=DB.tools.map(t=>{
+      const has=S.tools[t.id];let can=!has,costStr='';
+      for(const k in t.cost){costStr+=`${renderIcon(k)}${t.cost[k]} `;if((S.inv[k]||0)<t.cost[k])can=false}
+      return `<div class="grid-card"><div class="grid-card-icon">${t.emoji}</div><div class="grid-card-name">${t.name}</div><div class="grid-card-cost">${costStr}</div><button class="grid-card-btn" onclick="Game.craft('${t.id}')" ${has||!can?'disabled':''}>${has?'✔':'Создать'}</button></div>`
+    }).join('')
+  },
+  renderMap(){
+    const S=Game.state;
+    document.getElementById('map-grid').innerHTML=DB.buildings.map(b=>{
+      const has=S.buildings[b.id];const locked=b.lvl>S.level;
+      const hasWorker=S.workers.some(w=>w.building===b.id);
+      const isMeadow=b.region==='meadow';
+      return `<div class="map-building ${has?'built':''} ${locked&&!has?'locked':''}" ${locked&&!has?'':`onclick="UI.openBuilding('${b.id}')"`}>${hasWorker?'<div class="mb-worker">👷</div>':''}${isMeadow?'<div class="mb-meadow">🏞️</div>':''}${locked&&!has?`<div class="mb-lock">🔒 Ур.${b.lvl}</div>`:''}<div class="mb-icon">${b.icon}</div><div class="mb-name">${b.name}</div><div class="mb-status">${has?'✔ Работает':b.price+' 💰'}</div></div>`
+    }).join('');
+    const techData=[
+      {id:'greenhouse',icon:'🏡',name:'Теплица',desc:'Любые семена круглый год + ×2 грядок!',price:CONFIG.TECH_PRICES.greenhouse,cur:'💰'},
+      {id:'sprinklers',icon:'💦',name:'Спринклеры',desc:'+1 день роста',price:CONFIG.TECH_PRICES.sprinklers,cur:'💎'},
+      {id:'feeder',icon:'🥣',name:'Автокормушка',desc:'Кормит животных',price:CONFIG.TECH_PRICES.feeder,cur:'💎'},
+      {id:'collector',icon:'🤖',name:'Автосборщик',desc:'Сбор + посадка',price:CONFIG.TECH_PRICES.collector,cur:'💎'},
+      {id:'tractor',icon:'🚜',name:'Трактор',desc:'Энергия x0.5',price:CONFIG.TECH_PRICES.tractor,cur:'💎'},
+      {id:'silo',icon:'🏗️',name:'Силосная башня',desc:'+500 мест в амбар',price:CONFIG.TECH_PRICES.silo,cur:'💰'}
+    ];
+    document.getElementById('tech-list').innerHTML=techData.map(t=>{
+      const has=S.tech[t.id];
+      return `<div class="list-row"><div class="list-info"><div class="list-title">${t.icon} ${t.name}</div><div class="list-sub">${t.desc}</div></div><button class="${t.cur==='💎'?'gem':'gold'}" onclick="Game.buyTech('${t.id}')" ${has?'disabled':''}>${has?'✔':t.price+' '+t.cur}</button></div>`
+    }).join('');
+    const ab=document.getElementById('auto-plant-box'),as=document.getElementById('auto-plant-select');
+    if(S.tech.collector){ab.style.display='flex';let sh='<option value="">Выкл.</option>';const av=Game.getAvailableCrops();for(const k in av)sh+=`<option value="${k}" ${S.autoPlantSeed===k?'selected':''}>${av[k].emoji} ${av[k].name}</option>`;as.innerHTML=sh}else ab.style.display='none'
+  },
+  openBuilding(id){
+    AudioEngine.playSFX('click');
+    const b=DB.buildings.find(x=>x.id===id);if(!b)return;
+    if(b.lvl>Game.state.level)return UI.toast(`🔒 Нужен уровень ${b.lvl}`);
+    const has=Game.state.buildings[id];
+    const S=Game.state;
+    const container=document.getElementById('building-recipes');
+    document.getElementById('building-title').textContent=b.icon+' '+b.name;
+
+    if(!has){
+      container.style.display='';
+      container.innerHTML=`<p style="margin-bottom:12px;color:#aaa;font-size:12px;">Стоимость: <b>${b.price} 💰</b></p><button class="gold" style="width:100%;" onclick="Game.buyBuilding('${id}')">Построить</button>`;
+      document.getElementById('modal-building').classList.remove('hidden');
+      return;
+    }
+
+    if(id==='flower_shop'){
+      container.style.display='block';
+      const flowerCrops=Object.entries(DB.crops).filter(([k,c])=>c.from==='flower_shop'&&(c.lvl||1)<=S.level);
+      const bouquets=DB.recipes.filter(r=>r.building==='flower_shop'&&(!r.lvl||r.lvl<=S.level));
+      let buyHtml='';
+      if(flowerCrops.length){
+        buyHtml=flowerCrops.map(([k,c])=>{
+          const seedId=c.seed,price=Game.getBuyPrice(seedId),have=S.inv[seedId]||0;
+          return `<div class="shop-card"><div class="shop-card-icon">${c.emoji}</div><div class="shop-card-name">${c.name}</div><div class="shop-card-sub">${have?`В амбаре: ${have}`:'Семена цветка'}</div><div class="shop-card-price">${price} 💰</div><button class="gold shop-card-btn" onclick="Game.buyItem('${seedId}')" ${S.gold<price?'disabled':''}>Купить</button></div>`;
+        }).join('');
+      } else {
+        buyHtml='<p style="color:#666;font-size:12px;grid-column:1/-1;text-align:center;padding:14px;">Семена цветов откроются с уровнями (3–7).</p>';
+      }
+      let makeHtml='';
+      if(bouquets.length){
+        makeHtml=bouquets.map(r=>{
+          let can=true,costStr='';
+          for(const k in r.cost){costStr+=`${renderIcon(k)}${r.cost[k]} `;if((S.inv[k]||0)<r.cost[k])can=false}
+          return `<div class="shop-card" style="min-height:135px;"><div class="shop-card-icon">${renderIcon(r.id)}</div><div class="shop-card-name">${r.name}</div><div class="shop-card-sub">${costStr}</div><div class="grid-card-btns" style="width:100%;margin-top:4px;"><button class="gold" onclick="Game.processRecipe('${r.id}',1)" ${!can?'disabled':''}>1</button><button class="gold" onclick="Game.processRecipe('${r.id}',5)" ${!can?'disabled':''}>5</button><button class="gold" onclick="Game.processRecipe('${r.id}',10)" ${!can?'disabled':''}>10</button><button class="gold" onclick="Game.processRecipe('${r.id}',-1)" ${!can?'disabled':''}>∞</button></div></div>`;
+        }).join('');
+      } else {
+        makeHtml='<p style="color:#666;font-size:12px;grid-column:1/-1;text-align:center;padding:14px;">Букеты откроются с уровнями (3–7).</p>';
+      }
+      const worker=S.workers.find(w=>w.building==='flower_shop');
+      let workerHtml='';
+      if(bouquets.length){
+        workerHtml=`<div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px;text-align:left;"><h4 style="color:var(--blue);margin-bottom:8px;">👷 Рабочий</h4>`;
+        if(worker){
+          workerHtml+=`<div class="worker-row"><div class="list-info"><div class="list-title">👷 Флорист работает</div><select class="worker-select" onchange="Game.setWorkerRecipe('flower_shop', this.value)" style="margin-top:4px;">${bouquets.map(r=>`<option value="${r.id}" ${worker.recipe===r.id?'selected':''}>${DB.items[r.id]||'💐'} ${r.name}</option>`).join('')}</select><div class="list-sub" style="margin-top:3px;">Каждое утро делает макс букетов</div></div><button class="red" style="padding:5px 8px;font-size:10px;" onclick="Game.fireWorker('flower_shop')">Уволить</button></div>`;
+        } else {
+          const canHire=S.gold>=CONFIG.WORKER_PRICE;
+          workerHtml+=`<button class="blue" style="width:100%;" onclick="Game.hireWorker('flower_shop')" ${!canHire?'disabled':''}>👷 Нанять флориста · ${CONFIG.WORKER_PRICE} 💰</button>`;
+        }
+        workerHtml+=`</div>`;
+      }
+      container.innerHTML=`
+        <div class="shop-tabs" style="margin-bottom:8px;">
+          <div class="shop-tab flower-tab active" data-tab="buy" onclick="UI.switchFlowerTab('buy')">🌱 Купить</div>
+          <div class="shop-tab flower-tab" data-tab="make" onclick="UI.switchFlowerTab('make')">💐 Сделать</div>
+        </div>
+        <div class="shop-content flower-content active" data-tab="buy"><div class="shop-grid">${buyHtml}</div></div>
+        <div class="shop-content flower-content" data-tab="make"><div class="shop-grid">${makeHtml}</div>${workerHtml}</div>
+      `;
+      document.getElementById('modal-building').classList.remove('hidden');
+      return;
+    }
+
+    container.style.display='';
+    const recs=DB.recipes.filter(r=>r.building===id&&(!r.lvl||r.lvl<=S.level));
+    let html='';
+    if(recs.length){
+      html+=recs.map(r=>{
+        let can1=true,can5=true,can10=true,costStr='';
+        for(const k in r.cost){
+          costStr+=`${renderIcon(k)}${r.cost[k]} `;
+          const have=S.inv[k]||0,need=r.cost[k];
+          if(have<need)can1=false;if(have<need*5)can5=false;if(have<need*10)can10=false;
+        }
+        const space=Game.getBarnCapacity()-Game.getTotalItems();
+        if(space<1)can1=false;if(space<5)can5=false;if(space<10)can10=false;
+        const canMax=Game.calcMaxCraft(r)>=1;
+        return `<div class="grid-card" style="min-height:110px;"><div class="grid-card-icon">${renderIcon(r.id)}</div><div class="grid-card-name">${r.name}</div><div class="grid-card-cost">${costStr}</div><div class="grid-card-btns"><button onclick="Game.processRecipe('${r.id}',1)" ${!can1?'disabled':''}>1</button><button onclick="Game.processRecipe('${r.id}',5)" ${!can5?'disabled':''}>5</button><button onclick="Game.processRecipe('${r.id}',10)" ${!can10?'disabled':''}>10</button><button onclick="Game.processRecipe('${r.id}',-1)" ${!canMax?'disabled':''}>∞</button></div></div>`;
+      }).join('');
+    } else {
+      html+='<p style="color:#666;font-size:12px;grid-column:1/-1;">Нет рецептов.</p>';
+    }
+    if(recs.length){
+      const worker=S.workers.find(w=>w.building===id);
+      html+=`<div style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px;text-align:left;grid-column:1/-1;"><h4 style="color:var(--blue);margin-bottom:8px;">👷 Рабочий</h4>`;
+      if(worker){
+        html+=`<div class="worker-row"><div class="list-info"><div class="list-title">👷 Работает в здании</div><select class="worker-select" onchange="Game.setWorkerRecipe('${id}', this.value)" style="margin-top:4px;">${recs.map(r=>`<option value="${r.id}" ${worker.recipe===r.id?'selected':''}>${DB.items[r.id]||'📦'} ${r.name}</option>`).join('')}</select></div><button class="red" style="padding:5px 8px;font-size:10px;" onclick="Game.fireWorker('${id}')">Уволить</button></div>`;
+      } else {
+        const canHire=S.gold>=CONFIG.WORKER_PRICE;
+        html+=`<button class="blue" style="width:100%;" onclick="Game.hireWorker('${id}')" ${!canHire?'disabled':''}>👷 Нанять рабочего · ${CONFIG.WORKER_PRICE} 💰</button>`;
+      }
+      html+=`</div>`;
+    }
+    container.innerHTML=html;
+    document.getElementById('modal-building').classList.remove('hidden');
+  },
+  renderShop(){
+    const S=Game.state,season=Game.getSeason(S.date.month);
+    const av=Game.getAvailableCrops(),ai=Game.getAvailableItems(),ap=Game.getActivePrices();
+    let items=[];
+    for(const k in av){
+      const c=av[k];
+      if(c.from)continue;
+      if(c.lvl>S.level)continue;
+      const isEventCrop=S.activeEvent&&DB.events[S.activeEvent]?.crops[k];
+      if(!S.tech.greenhouse&&!c.seasons.includes(season)&&!isEventCrop)continue;
+      const seedId=c.seed,price=ap[seedId];if(!price)continue;
+      items.push({k,c,seedId,price,isEventCrop});
+    }
+    if(this._sortMode==='price_asc')items.sort((a,b)=>a.price-b.price);
+    else if(this._sortMode==='price_desc')items.sort((a,b)=>b.price-a.price);
+    else if(this._sortMode==='name')items.sort((a,b)=>a.c.name.localeCompare(b.c.name));
+    else if(this._sortMode==='level')items.sort((a,b)=>(a.c.lvl||1)-(b.c.lvl||1));
+
+    let seedsHtml=items.map(({k,c,seedId,price})=>{
+      const emoji=c.emoji;
+      let sb=c.seasons.map(s=>s==='spring'?'🌸':s==='summer'?'☀️':s==='autumn'?'🍂':'❄️').join(' ');
+      if(S.tech.greenhouse)sb='🏡 Круглый год';
+      const have=S.inv[seedId]||0;
+      const marketInfo=Game.getMarketInfo(seedId);
+      let priceCls='',hotCls='';
+      if(marketInfo){if(marketInfo.mult>1)priceCls='up';else if(marketInfo.mult<1)priceCls='down';if(marketInfo.hot)hotCls='hot'}
+      const arrow=marketInfo?(marketInfo.mult>1?' ↑':marketInfo.mult<1?' ↓':''):'';
+      return `<div class="shop-card ${hotCls}"><div class="shop-card-icon">${emoji}</div><div class="shop-card-name">${c.name}</div><div class="shop-card-sub">${sb}${have?` · ${have} шт.`:''}</div><div class="shop-card-price ${priceCls}">${price} 💰${arrow}</div><button class="gold shop-card-btn" onclick="Game.buyItem('${seedId}')" ${S.gold<price?'disabled':''}>Купить</button></div>`;
+    }).join('');
+    document.getElementById('shop-seeds-content').innerHTML=seedsHtml?`<div class="shop-grid">${seedsHtml}</div>`:'<div style="text-align:center;color:#666;font-size:12px;padding:18px;">Семян нет. Проверьте сезон и уровень.</div>';
+
+    let sellItems=[];
+    for(const k in S.inv){
+      if(S.inv[k]>0&&ap[k]&&!k.startsWith('seeds_')&&k!=='gem'&&k!=='house'){
+        sellItems.push({k,price:ap[k],count:S.inv[k]});
+      }
+    }
+    if(this._sortMode==='price_asc')sellItems.sort((a,b)=>a.price-b.price);
+    else if(this._sortMode==='price_desc')sellItems.sort((a,b)=>b.price-a.price);
+    else if(this._sortMode==='name')sellItems.sort((a,b)=>Game.getItemName(a.k).localeCompare(Game.getItemName(b.k)));
+
+    let sellHtml=sellItems.map(({k,price,count})=>{
+      const marketInfo=Game.getMarketInfo(k);
+      let priceCls='',hotCls='';
+      if(marketInfo){if(marketInfo.mult>1)priceCls='up';else if(marketInfo.mult<1)priceCls='down';if(marketInfo.hot)hotCls='hot'}
+      const arrow=marketInfo?(marketInfo.mult>1?' ↑':marketInfo.mult<1?' ↓':''):'';
+      return `<div class="shop-card ${hotCls}"><div class="shop-card-icon">${renderIcon(k)}</div><div class="shop-card-name">${Game.getItemName(k)}</div><div class="shop-card-sub">В амбаре: ${count}</div><div class="shop-card-price ${priceCls}">${price} 💰${arrow}</div><button class="ghost shop-card-btn" onclick="Game.sellItem('${k}')">Продать</button></div>`;
+    }).join('');
+    document.getElementById('sell-list').innerHTML=sellHtml?`<div class="shop-grid">${sellHtml}</div>`:'<div style="text-align:center;color:#666;font-size:12px;padding:18px;">Нет товаров</div>';
+
+    document.getElementById('shop-exchange-content').innerHTML=`
+      <div class="list-row" style="flex-direction:column;align-items:flex-start;gap:6px;padding:10px;background:rgba(34,211,238,.05);border-color:var(--gem);">
+        <div style="font-size:14px;font-weight:700;color:var(--gem);">Ваш баланс:</div>
+        <div style="font-size:15px;">Золото: <b style="color:var(--gold)">${S.gold} 💰</b></div>
+        <div style="font-size:15px;">Алмазы: <b style="color:var(--gem)">${S.gems} 💎</b></div>
+      </div>
+      <h4>Продать алмазы</h4>
+      <div class="list-row"><div class="list-info"><div class="list-title">Продать 1 💎</div><div class="list-sub">+${CONFIG.SELL_GEM_PRICE} 💰</div></div><button class="gold" onclick="Game.sellGem(1)" ${S.gems<1?'disabled':''}>Продать</button></div>
+      <div class="list-row"><div class="list-info"><div class="list-title">Продать 10 💎</div><div class="list-sub">+${CONFIG.SELL_GEM_PRICE*10} 💰</div></div><button class="gold" onclick="Game.sellGem(10)" ${S.gems<10?'disabled':''}>Продать 10</button></div>
+      <h4 style="margin-top:14px;">Купить алмазы</h4>
+      <div class="list-row"><div class="list-info"><div class="list-title">Купить 1 💎</div><div class="list-sub">${CONFIG.BUY_GEM_PRICE} 💰</div></div><button class="gem" onclick="Game.buyGem(1)" ${S.gold<CONFIG.BUY_GEM_PRICE?'disabled':''}>Купить</button></div>
+      <div class="list-row"><div class="list-info"><div class="list-title">Купить 10 💎</div><div class="list-sub">${CONFIG.BUY_GEM_PRICE*10} 💰</div></div><button class="gem" onclick="Game.buyGem(10)" ${S.gold<CONFIG.BUY_GEM_PRICE*10?'disabled':''}>Купить 10</button></div>
+    `
+  },
+  renderEvents(){
+    const S=Game.state;const unlocked=S.cheats&&S.cheats.eventsUnlocked;
+    if(!unlocked&&!S.activeEvent){document.getElementById('events-list').innerHTML='<div style="text-align:center;color:#666;font-size:11px;padding:18px;">Праздники появятся в сезон 🎪<br>Или нажми 📅 в понедельник.</div>';return}
+    let html='';
+    for(const k in DB.events){const ev=DB.events[k],isActive=S.activeEvent===k;html+=`<div onclick="Game.setEvent('${k}')" style="background:#2a1b3d;border:1px solid var(--purple);border-radius:var(--r-md);padding:10px;margin-bottom:6px;cursor:pointer;${isActive?'box-shadow:0 0 16px rgba(188,140,255,.5);':''}"><div style="font-weight:700;font-size:13px;">${ev.name} ${isActive?'✔':''}</div><div style="font-size:10px;color:var(--gold);margin-top:2px;">📅 ${ev.start.day}.${ev.start.month} — ${ev.end.day}.${ev.end.month}</div><div style="font-size:11px;color:#b39ddb;margin-top:3px;">${ev.desc}</div></div>`}
+    document.getElementById('events-list').innerHTML=html
+  },
+  renderAchievements(){
+    const S=Game.state;
+    document.getElementById('ach-list').innerHTML=ACHIEVEMENTS.map(a=>{
+      const done=S.achievements&&S.achievements[a.id];
+      const avText=a.avatar?` (+ Аватар ${a.avatar})`:'';
+      return `<div class="list-row" style="border-color:${done?'var(--green)':'var(--border)'};opacity:${done?.75:1};"><div class="list-info"><div class="list-title" style="color:${done?'var(--green)':'var(--text)'};">${done?'✅':a.icon} ${a.name}</div><div class="list-sub">${a.desc}${avText}</div></div><div class="list-price" style="color:${done?'var(--green)':'var(--gold)'};">${done?'Получено':'+'+a.reward+' 💰'}</div></div>`
+    }).join('')
+  },
+  renderInv(){
+    const S=Game.state,total=Game.getTotalItems(),cap=Game.getBarnCapacity();
+    document.getElementById('barn-capacity-text').textContent=`${total} / ${cap}`;
+    const upBtn=document.getElementById('barn-upgrade-btn');
+    if(S.barnLevel>=CONFIG.BARN_MAX_LEVEL){upBtn.textContent='Максимум';upBtn.disabled=true}
+    else{const cost=CONFIG.BARN_UPGRADE_BASE+(S.barnLevel*CONFIG.BARN_UPGRADE_STEP);upBtn.textContent=`+${CONFIG.BARN_PER_LEVEL} мест (${cost}💰)`;upBtn.disabled=S.gold<cost}
+    let html='';
+    if(S.inv.house>0){const inc=S.inv.house*CONFIG.RENT_PER_HOUSE;html+=`<div class="list-row" style="flex-direction:column;align-items:flex-start;gap:4px;padding:8px;border-color:var(--green);background:rgba(63,185,80,.08);grid-column:1/-1;"><div style="width:100%;display:flex;justify-content:space-between;"><span style="font-weight:700;color:var(--green);">🏘️ Дома</span><span style="color:var(--green);font-weight:700;">x${S.inv.house}</span></div><div style="font-size:11px;color:#c8dbc9;">💵 Аренда: <b style="color:var(--gold)">+${inc} 💰</b>/мес</div></div>`}
+    let itemsHtml='';
+    for(const k in S.inv){
+      if(S.inv[k]>0&&k!=='house'){
+        const isFood=DB.food[k]>0;
+        itemsHtml+=`<div class="list-row" style="flex-direction:column;align-items:flex-start;gap:4px;padding:8px;"><div style="width:100%;display:flex;justify-content:space-between;align-items:center;gap:4px;"><span style="font-weight:700;font-size:11px;display:flex;align-items:center;gap:4px;">${renderIcon(k)} ${Game.getItemName(k)}</span><span style="color:var(--gold);font-size:11px;">x${S.inv[k]}</span></div>${isFood?`<button class="ghost" style="width:100%;font-size:10px;padding:3px;" onclick="Game.eat('${k}')">Съесть (+${DB.food[k]})</button>`:''}</div>`
+      }
+    }
+    document.getElementById('inventory-list').innerHTML=html+(itemsHtml||(html?'':'<div style="grid-column:1/-1;text-align:center;color:#666;padding:18px;font-size:12px;">Амбар пуст</div>'))
+  },
+  openBuyAnimal(){
+    AudioEngine.playSFX('click');
+    const S=Game.state,avail=Game.getAvailableAnimals();
+    const entries=Object.keys(avail).filter(k=>avail[k].lvl<=S.level&&(!avail[k].region||avail[k].region!=='meadow'||S.level>=CONFIG.MEADOW_LEVEL));
+    document.getElementById('buy-animal-list').innerHTML=entries.map(k=>{
+      const a=avail[k];
+      return `<div class="grid-card" onclick="Game.buyAnimal('${k}')" style="${S.gold<a.price?'opacity:.5;':''}"><div class="grid-card-icon">${a.emoji}</div><div class="grid-card-name">${a.name}</div><div class="grid-card-cost">${a.price} 💰</div></div>`
+    }).join('');
+    document.getElementById('modal-animal').classList.remove('hidden')
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════════════
+   GAME · Логика игры
+   ═══════════════════════════════════════════════════════════════════ */
+const Game={
+  state:null,PLOT_PRICE:CONFIG.PLOT_PRICE,_autosaveTimer:null,
+  getSeason(m){if([12,1,2].includes(m))return 'winter';if([3,4,5].includes(m))return 'spring';if([6,7,8].includes(m))return 'summer';return 'autumn'},
+  getDaysInMonth(m,y){if(m===2)return y%4===0?29:28;return [4,6,9,11].includes(m)?30:31},
+  getAvailableCrops(){const ev=this.state.activeEvent&&DB.events[this.state.activeEvent];return ev?{...DB.crops,...ev.crops}:{...DB.crops}},
+  getAvailableItems(){const ev=this.state.activeEvent&&DB.events[this.state.activeEvent];return ev?{...DB.items,...ev.items}:{...DB.items}},
+  getAvailableAnimals(){const ev=this.state.activeEvent&&DB.events[this.state.activeEvent];return ev?{...DB.animals,...ev.animals}:{...DB.animals}},
+  getAnimalData(t){return this.getAvailableAnimals()[t]},
+  canPlantCrop(k){const c=DB.crops[k]||DB.events[this.state.activeEvent]?.crops[k];if(!c)return false;const lvl=c.lvl||1;if(lvl>this.state.level)return false;if(c.from&&!this.state.buildings[c.from])return false;return true},
+  getItemName(id){
+    if(DB.crops[id])return DB.crops[id].name;
+    for(const k in DB.crops)if(DB.crops[k].yield[0]===id)return DB.crops[k].name;
+    if(id.startsWith('seeds_')){const c=Object.values(DB.crops).find(c=>c.seed===id);if(c)return 'Семена '+c.name.toLowerCase()}
+    const r=DB.recipes.find(r=>r.id===id);if(r)return r.name;
+    const t=DB.tools.find(t=>t.id===id);if(t)return t.name;
+    const b=DB.buildings.find(b=>b.id===id);if(b)return b.name;
+    const names={wood:'Древесина',stone:'Камень',fish:'Рыба',berries:'Ягоды',herb:'Трава',iron_ore:'Железная руда',gold_ore:'Золотая руда',iron_ingot:'Железный слиток',gold_ingot:'Золотой слиток',egg:'Яйцо',duck_egg:'Утиное яйцо',milk:'Молоко',goat_milk:'Козье молоко',wool:'Шерсть',truffle:'Трюфель',honey:'Мёд',fluff:'Пух',feather:'Перо',silk:'Шёлк',quail_egg:'Перепелиное яйцо',caviar:'Икра',goose_feather:'Гусиное перо',house:'Дом',firewood:'Дрова',
+      owl_feather:'Совиное перо',snail_caviar:'Улиточная икра',llama_wool:'Шерсть ламы',peacock_feather:'Перо павлина',camel_milk:'Верблюжье молоко',
+      partridge_egg:'Яйцо куропатки',buffalo_milk:'Молоко буйвола',pony_hair:'Волос пони',donkey_milk:'Молоко ослика',mule_hair:'Волос мула'};
+    return names[id]||id
+  },
+  getActivePrices(){const p={...DB.prices};const ev=this.state.activeEvent&&DB.events[this.state.activeEvent];if(!ev)return p;for(const k in ev.items)if(!p[k])p[k]=50*ev.priceMultiplier;for(const k in ev.crops){const c=ev.crops[k];if(!p[c.seed])p[c.seed]=30*ev.priceMultiplier;const product=c.yield[0];if(!p[product])p[product]=60*ev.priceMultiplier}return p},
+  getTotalItems(){let t=0;for(const k in this.state.inv)if(k!=='gem'&&k!=='house')t+=this.state.inv[k];return t},
+  getBarnCapacity(){return CONFIG.BARN_BASE+this.state.barnLevel*CONFIG.BARN_PER_LEVEL},
+
+  getMarketInfo(item){const S=this.state;if(!S.market)return null;if(S.market.hotItem===item)return {mult:S.market.hotMult||3,hot:true};return S.market.mods&&S.market.mods[item]?{mult:S.market.mods[item],hot:false}:null},
+  getBuyPrice(item){const base=DB.prices[item]??null;if(base===null)return null;const info=this.getMarketInfo(item);if(!info)return base;return Math.round(base*info.mult)},
+  getSellPrice(item){const active=this.getActivePrices()[item];if(!active)return null;const info=this.getMarketInfo(item);if(!info)return active;return Math.round(active*info.mult)},
+  refreshMarket(){const S=this.state;const mods={};const all=Object.keys(DB.prices).filter(k=>DB.prices[k]&&DB.prices[k]>0);const shuf=all.sort(()=>Math.random()-0.5);for(let i=0;i<Math.min(20,shuf.length);i++){mods[shuf[i]]=1+(Math.random()*2-1)*CONFIG.MARKET_CHANGE_PCT}const hotItem=shuf[Math.floor(Math.random()*shuf.length)];S.market={mods,hotItem,hotMult:3}},
+
+  canClaimDaily(){const S=this.state;if(!S.daily)return true;const today=new Date().toISOString().split('T')[0];return S.daily.lastClaim!==today},
+  renderDailyModal(){
+    const S=this.state;const grid=document.getElementById('daily-grid');if(!grid)return;
+    const claimable=this.canClaimDaily();const streak=S.daily?.streak||0;
+    const todayIdx=claimable?streak%7:((streak-1)%7);
+    let html='';
+    for(let i=0;i<7;i++){
+      const r=CONFIG.DAILY_REWARDS[i];
+      const isClaimed=claimable?i<todayIdx:i<=todayIdx;
+      const isToday=i===todayIdx;
+      const cls=`daily-cell ${isClaimed?'claimed':''} ${isToday&&claimable?'today':''}`;
+      const emoji=r.gems>0?'💎':'💰';
+      const val=r.gold+(r.gems>0?`+${r.gems}💎`:'');
+      html+=`<div class="${cls}"><div class="day">День ${i+1}</div><div class="reward">${emoji}</div><div class="val">${val}</div></div>`;
+    }
+    grid.innerHTML=html;
+    const btn=document.getElementById('daily-claim-btn');
+    if(!claimable){btn.disabled=true;btn.textContent='Приходите завтра!';}
+    else{btn.disabled=false;btn.textContent=`Забрать день ${streak%7+1}!`;}
+  },
+  claimDaily(){
+    const S=this.state;
+    if(!this.canClaimDaily())return UI.toast('Уже забрано!');
+    const today=new Date().toISOString().split('T')[0];
+    const yesterday=new Date(Date.now()-86400000).toISOString().split('T')[0];
+    if(!S.daily)S.daily={lastClaim:null,streak:0};
+    if(S.daily.lastClaim===yesterday)S.daily.streak++;
+    else S.daily.streak=1;
+    S.daily.lastClaim=today;
+    const reward=CONFIG.DAILY_REWARDS[(S.daily.streak-1)%7];
+    S.gold+=reward.gold;S.gems+=reward.gems;
+    AudioEngine.playSFX('coin');
+    UI.toast(`🎁 День ${((S.daily.streak-1)%7)+1}! +${reward.gold} 💰${reward.gems?` +${reward.gems} 💎`:''}`);
+    this.checkAchievements();this.save();UI.update();
+    UI.closeModal('modal-daily');
+    this.setDailyBadge();
+  },
+  setDailyBadge(){const d=document.getElementById('daily-btn');if(this.canClaimDaily())d.classList.remove('hidden');else d.classList.add('hidden')},
+
+  spinLottery(){
+    const S=this.state;
+    if(S.gold<CONFIG.LOTTERY_COST)return UI.toast('Нужно 100 💰');
+    S.gold-=CONFIG.LOTTERY_COST;
+    AudioEngine.playSFX('coin');
+    const wheel=document.getElementById('lottery-wheel');
+    const res=document.getElementById('lottery-result');
+    const btn=document.getElementById('lottery-spin-btn');
+    btn.disabled=true;res.textContent='';
+    wheel.style.animation='none';void wheel.offsetWidth;wheel.style.animation='lotterySpin 1.8s ease-out';
+    setTimeout(()=>{
+      const r=Math.random();let msg='',prize='';
+      if(r<0.60){msg='😢 Пусто...'}
+      else if(r<0.85){S.gold+=50;msg='💰 +50 золота!'}
+      else if(r<0.95){S.gold+=200;msg='💰💰 +200 золота!'}
+      else if(r<0.99){S.gems+=1;msg='💎 +1 алмаз!';prize='gem'}
+      else{const avail=Object.keys(DB.animals).filter(k=>DB.animals[k].lvl<=S.level);const animal=avail[Math.floor(Math.random()*avail.length)];S.animals.push({type:animal,fed:false,daysWithoutFood:0,daysSinceProduct:0});msg=`🎉 ${DB.animals[animal].emoji} ${DB.animals[animal].name}!`;prize='animal'}
+      res.textContent=msg;
+      if(prize==='gem'||prize==='animal')S.stats.lotteryWins=(S.stats.lotteryWins||0)+1;
+      btn.disabled=false;
+      this.checkAchievements();this.save();UI.update();
+    },1900);
+  },
+
+  calcMaxCraft(r){let maxC=Infinity;for(const k in r.cost){const have=this.state.inv[k]||0,need=r.cost[k];maxC=Math.min(maxC,Math.floor(have/need))}const space=this.getBarnCapacity()-this.getTotalItems();return Math.min(maxC,space)},
+  processRecipe(id,count){
+    AudioEngine.playSFX('coin');
+    const S=this.state,r=DB.recipes.find(x=>x.id===id);if(!r)return;
+    if(!S.buildings[r.building])return UI.toast('Здание не построено!');
+    if(r.lvl&&r.lvl>S.level)return UI.toast(`🔒 Нужен уровень ${r.lvl}`);
+    const maxC=this.calcMaxCraft(r);
+    let n=count===-1?maxC:count;if(n>maxC)n=maxC;
+    if(n<1)return UI.toast('Не хватает ингредиентов!');
+    for(const k in r.cost)S.inv[k]-=r.cost[k]*n;
+    S.inv[id]=(S.inv[id]||0)+n;
+    UI.toast(`🍽️ ${r.name} ×${n}`);
+    this.addExp(CONFIG.EXP.RECIPE*n);
+    AudioEngine.playSFX('harvest');
+    this.save();UI.update();
+  },
+
+  expNeeded(level){return CONFIG.LEVEL_CURVE(level)},
+  addExp(amount){
+    if(!amount||amount<=0)return;
+    const S=this.state;S.exp+=amount;
+    while(S.exp>=this.expNeeded(S.level)){
+      S.exp-=this.expNeeded(S.level);S.level++;
+      AudioEngine.playSFX('levelup');
+      UI.toast(`⭐ Уровень ${S.level}!`);
+      this.notifyUnlocks();
+      if(S.level===CONFIG.MEADOW_LEVEL)UI.toast('🏞️ Открыты Луга! Новые культуры, животные и здания!');
+    }
+  },
+  notifyUnlocks(){
+    const lvl=this.state.level;const names=[];
+    for(const k in DB.crops)if(DB.crops[k].lvl===lvl)names.push(DB.crops[k].emoji+' '+DB.crops[k].name);
+    for(const k in DB.animals)if(DB.animals[k].lvl===lvl)names.push(DB.animals[k].emoji+' '+DB.animals[k].name);
+    DB.buildings.forEach(b=>{if(b.lvl===lvl)names.push(b.icon+' '+b.name)});
+    DB.recipes.forEach(r=>{if(r.lvl===lvl)names.push('💐 '+r.name)});
+    if(names.length)UI.toast(`🆕 Открыто: ${names.slice(0,3).join(', ')}${names.length>3?'...':''}`);
+  },
+
+  load(){
+    const key=`hutor_save_${Auth.user.name}`,saved=localStorage.getItem(key);
+    if(saved){try{this.state=JSON.parse(saved);this._migrate()}catch(e){console.warn('Повреждено:',e);localStorage.removeItem(key);this.newGame()}}
+    else{this.newGame();UI.toast('🌱 Добро пожаловать в Хутор!')}
+    UI.setEventsNav((this.state.cheats&&this.state.cheats.eventsUnlocked)||!!this.state.activeEvent);
+    this.checkAutoEvent();UI.update();this.save();
+    AudioEngine.playAmbient(this.state.weather);
+    const avatarInput=document.getElementById('avatar-upload');
+    if(avatarInput&&!avatarInput._bound){avatarInput._bound=true;avatarInput.addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(file.size>CONFIG.MAX_AVATAR_SIZE)return UI.toast('Файл > 1 МБ');const reader=new FileReader();reader.onload=evt=>{Game.state.avatar=evt.target.result;Game.save();UI.update();UI.updateAvatarPreview();UI.toast('Аватар установлен!')};reader.readAsDataURL(file)})}
+    this.checkMondayNotification();this._startAutosave();
+    if(!this._hotkeysBound){
+      this._hotkeysBound=true;
+      document.addEventListener('keydown',e=>{
+        if(!this.state||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+        const tabs=['farm','actions','craft','map','shop','events','ach','inv'];
+        const num=parseInt(e.key);
+        if(num>=1&&num<=8&&tabs[num-1]&&(tabs[num-1]!=='events'||this.state.cheats?.eventsUnlocked||this.state.activeEvent)){UI.switchTab(tabs[num-1]);e.preventDefault()}
+        else if(e.key===' '){this.endDay();e.preventDefault()}
+        else if(e.key==='Escape'){document.querySelectorAll('.modal-overlay:not(.hidden)').forEach(m=>m.classList.add('hidden'))}
+        else if(e.key==='+'||e.key==='='){if(!document.getElementById('modal-lottery').classList.contains('hidden'))this.spinLottery()}
+      });
+    }
+  },
+  _migrate(){
+    const S=this.state;
+    if(!S.inv||typeof S.inv!=='object')S.inv={};
+    if(!S.tools||typeof S.tools!=='object')S.tools={};
+    if(!S.buildings||typeof S.buildings!=='object')S.buildings={};
+    if(!S.achievements||typeof S.achievements!=='object')S.achievements={};
+    if(!Array.isArray(S.animals))S.animals=[];
+    if(!Array.isArray(S.unlocked_avatars))S.unlocked_avatars=[];
+    if(!Array.isArray(S.used_codes))S.used_codes=[];
+    if(!Array.isArray(S.workers))S.workers=[];
+    S.workers=S.workers.filter(w=>w&&typeof w==='object'&&w.building&&w.recipe);
+    delete S.invitedFriends;
+    // Нормализация SVG-аватаров (в старых сохранениях могут быть «сырые» с кавычками)
+    if(S.unlocked_avatars)S.unlocked_avatars=S.unlocked_avatars.map(av=>safeSvgUri(av));
+    if(S.avatar&&S.avatar.startsWith('data:image'))S.avatar=safeSvgUri(S.avatar);
+    S.day??=1;S.energy??=CONFIG.ENERGY_MAX;S.hp??=CONFIG.HP_MAX;S.hunger??=CONFIG.HUNGER_MAX;
+    S.gold??=50;S.gems??=0;S.barnLevel??=0;S.avatar??='🧑‍🌾';
+    S.autoPlantSeed??='';S.isDead??=false;S.isEventForced??=false;S.weather??='sunny';
+    S.cheats??={};S.cheats.sixSeven??=false;S.cheats.eventsUnlocked??=false;S.cheats.godMode??=false;
+    S.tech??={};for(const k of ['greenhouse','feeder','collector','sprinklers','tractor','silo'])S.tech[k]??=false;
+    S.stats??={};for(const k of ['cropsHarvested','animalsBought','eventsCompleted','questsDone','lotteryWins','marketSells'])S.stats[k]??=0;
+    if(!S.stats.cropsByType)S.stats.cropsByType={};
+    S.date??={day:1,month:3,year:1};
+    if(typeof S.date.day!=='number')S.date.day=1;
+    if(typeof S.date.month!=='number')S.date.month=3;
+    if(typeof S.date.year!=='number')S.date.year=1;
+    S.shafts??={level:1,progress:0,lastPlayed:''};S.shafts.level??=1;S.shafts.progress??=0;S.shafts.lastPlayed??='';
+    if(S.activeEvent&&!DB.events[S.activeEvent])S.activeEvent=null;
+    if(!Array.isArray(S.plots))S.plots=[];
+    const targetPlots=S.tech.greenhouse?CONFIG.PLOT_COUNT_GREENHOUSE:CONFIG.PLOT_COUNT;
+    while(S.plots.length<targetPlots)S.plots.push({crop:null,days:0,locked:!S.tech.greenhouse});
+    if(S.plots.length>targetPlots)S.plots=S.plots.slice(0,targetPlots);
+    S.plots.forEach((p,i)=>{p.crop??=null;p.days??=0;p.locked??=(i>0&&!S.tech.greenhouse)});
+    if(S.tech.silo&&S.barnLevel<CONFIG.BARN_MAX_LEVEL)S.barnLevel=CONFIG.BARN_MAX_LEVEL;
+    const validCrops={...DB.crops,...(S.activeEvent&&DB.events[S.activeEvent]?DB.events[S.activeEvent].crops:{})};
+    S.plots.forEach(p=>{if(p.crop&&!validCrops[p.crop]){console.warn(`[load] битая культура "${p.crop}"`);p.crop=null;p.days=0}});
+    if(S.inv.gem&&S.inv.gem>0){S.gems+=S.inv.gem;delete S.inv.gem}
+    if(!S.level){let lvl=1;for(const k in S.buildings)if(S.buildings[k]){const b=DB.buildings.find(b=>b.id===k);if(b&&b.lvl>lvl)lvl=b.lvl}(S.animals||[]).forEach(a=>{const l=DB.animals[a.type]?.lvl||1;if(l>lvl)lvl=l});S.level=lvl;S.exp=0}
+    if(!S.daily)S.daily={lastClaim:null,streak:0};
+    if(!S.market)S.market={mods:{},hotItem:null,hotMult:3};
+  },
+  save(){try{localStorage.setItem(`hutor_save_${Auth.user.name}`,JSON.stringify(this.state))}catch(e){console.warn('Ошибка сохранения:',e);UI.toast('⚠️ Не удалось сохранить')}},
+  _startAutosave(){if(this._autosaveTimer)clearInterval(this._autosaveTimer);this._autosaveTimer=setInterval(()=>{if(this.state&&!this.state.isDead)this.save()},CONFIG.AUTOSAVE_MS)},
+  newGame(){
+    this.state={
+      day:1,energy:CONFIG.ENERGY_MAX,hp:CONFIG.HP_MAX,hunger:CONFIG.HUNGER_MAX,gold:50,gems:0,
+      level:1,exp:0,
+      date:{day:1,month:3,year:1},weather:'sunny',
+      inv:{seeds_wheat:3,wood:0,stone:0},tools:{},buildings:{},barnLevel:0,animals:[],
+      plots:Array.from({length:CONFIG.PLOT_COUNT},(_,i)=>({crop:null,days:0,locked:i>0})),
+      activeEvent:null,isEventForced:false,isDead:false,achievements:{},
+      stats:{cropsHarvested:0,animalsBought:0,eventsCompleted:0,questsDone:0,lotteryWins:0,marketSells:0,cropsByType:{}},
+      used_codes:[],cheats:{sixSeven:false,eventsUnlocked:false,godMode:false},
+      avatar:'🧑‍🌾',unlocked_avatars:[],
+      tech:{greenhouse:false,feeder:false,collector:false,sprinklers:false,tractor:false,silo:false},
+      workers:[],
+      mayorQuest:null,autoPlantSeed:'',shafts:{level:1,progress:0,lastPlayed:''},
+      daily:{lastClaim:null,streak:0},market:{mods:{},hotItem:null,hotMult:3}
+    };
+    this.refreshMarket();
+    this.checkAchievements()
+  },
+  checkMondayNotification(){const today=new Date();if(today.getDay()===1){const dateStr=today.toISOString().split('T')[0];if(this.state.shafts.lastPlayed!==dateStr){this.state.shafts.lastPlayed=dateStr;this.state.shafts.level=1;this.state.shafts.progress=0;this.save();setTimeout(()=>{UI.toast('📱 Ивент «Глубины Хутора»!');this.openShaftsEvent()},1500)}}},
+  openShaftsEvent(){AudioEngine.playSFX('click');this.renderShafts();document.getElementById('modal-shafts').classList.remove('hidden')},
+  renderShafts(){
+    const c=document.getElementById('shafts-list'),S=this.state;
+    c.innerHTML=SHAFT_DATA.map(sh=>{
+      const isU=S.shafts.level>=sh.id,isA=S.shafts.level===sh.id,isP=S.shafts.level>sh.id;
+      const sc=isU?(isA?'active':'past'):'locked';
+      let ah;
+      if(isA){const pp=Math.min(100,(S.shafts.progress/sh.cost)*100);ah=`<div class="shaft-progress"><div class="shaft-progress-fill" style="width:${pp}%"></div></div><div style="font-size:10px;color:#aaa;margin-top:2px;">${Math.floor(S.shafts.progress)} / ${sh.cost}</div><button class="gold" style="margin-top:4px;padding:4px 8px;font-size:10px;" onclick="Game.digShaft()">Копать</button>`}
+      else if(isP)ah='<div style="color:var(--green);font-weight:700;">✔ Пройдено</div>';
+      else ah='<div style="color:#777;">🔒 Закрыто</div>';
+      return `<div class="shaft-layer ${sc} cave-bg"><div class="shaft-info"><div class="shaft-title">${sh.name}</div><div class="shaft-reward">Награда: ${sh.rewardQty} ${sh.emoji} ${DB.items[sh.crop]||'Алмаз'}</div></div><div class="shaft-action">${ah}</div>${isA?`<div class="shaft-miner">🧑‍🌾</div>`:''}</div>`
+    }).join('')
+  },
+  digShaft(){
+    AudioEngine.playSFX('chop');
+    const S=this.state,cs=SHAFT_DATA[S.shafts.level-1];if(!cs)return;
+    const added=CONFIG.SHAFT_CLICK_BASE+(Math.random()<CONFIG.SHAFT_CLICK_BONUS_CHANCE?10:0);
+    S.shafts.progress+=added;
+    if(S.shafts.progress>=cs.cost){
+      S.shafts.level++;const qty=cs.rewardQty;
+      if(cs.rewardType==='gem'){S.gems+=qty;UI.toast(`⛏️ Ствол пройден! +${qty} 💎`)}
+      else if(this.getTotalItems()<this.getBarnCapacity()){S.inv[cs.crop]=(S.inv[cs.crop]||0)+qty;UI.toast(`⛏️ +${qty} ${DB.items[cs.crop]||'📦'}`)}
+      else UI.toast('⛏️ Ствол пройден! Амбар полон');
+      S.shafts.progress=0;this.addExp(CONFIG.EXP.SHAFT);this.checkAchievements()
+    }else if(cs.rewardType==='gem'){if(Math.random()<.1)S.gems+=1}
+    else if(this.getTotalItems()<this.getBarnCapacity()){S.inv[cs.crop]=(S.inv[cs.crop]||0)+1}
+    this.save();this.renderShafts();UI.update()
+  },
+  setAutoPlant(val){this.state.autoPlantSeed=val;this.save();UI.toast(val?`🤖 Робот: ${this.getAvailableCrops()[val]?.name||val}`:'Авто-посадка выкл.')},
+  buyTech(type){
+    AudioEngine.playSFX('coin');
+    const S=this.state,price=CONFIG.TECH_PRICES[type];if(!price)return;
+    if(type==='greenhouse'||type==='silo'){if(S.gold<price)return UI.toast('Не хватает золота!');S.gold-=price}
+    else{if(S.gems<price)return UI.toast('Не хватает алмазов!');S.gems-=price}
+    S.tech[type]=true;
+    if(type==='silo')S.barnLevel+=10;
+    if(type==='greenhouse'){while(S.plots.length<CONFIG.PLOT_COUNT_GREENHOUSE)S.plots.push({crop:null,days:0,locked:false});S.plots.forEach(p=>p.locked=false);UI.toast('🏡 Теплица! +24 грядки, всё открыто')}
+    this.addExp(CONFIG.EXP.TECH);
+    this.save();UI.update()
+  },
+  completeMayorQuest(){
+    const q=this.state.mayorQuest;if(!q)return;
+    if((this.state.inv[q.item]||0)<q.req)return;
+    AudioEngine.playSFX('coin');
+    this.state.inv[q.item]-=q.req;this.state.gold+=q.rewardGold;
+    if(q.rewardGem)this.state.gems+=1;
+    this.state.stats.questsDone++;
+    UI.toast(`🏛️ Квест сдан! +${q.rewardGold} 💰`);
+    this.state.mayorQuest=null;this.addExp(CONFIG.EXP.QUEST);this.checkAchievements();this.save();UI.update()
+  },
+  setWeather(){
+    const season=this.getSeason(this.state.date.month),r=Math.random();
+    if(season==='winter')this.state.weather=r<.7?'snow':'sunny';
+    else if(season==='spring')this.state.weather=r<.4?'rain':'sunny';
+    else if(season==='summer')this.state.weather=r<.9?'sunny':'rain';
+    else this.state.weather=r<.6?'windy':'sunny';
+    AudioEngine.playAmbient(this.state.weather)
+  },
+  use67Avatar(){if(!this.state.cheats||!this.state.cheats.sixSeven)return;AudioEngine.playSFX('click');this.state.avatar=null;this.save();UI.update();UI.updateAvatarPreview();UI.toast('🎉 Аватар 67 установлен!')},
+  hireWorker(buildingId){
+    const S=this.state;
+    const b=DB.buildings.find(x=>x.id===buildingId);
+    if(!b||!S.buildings[buildingId])return UI.toast('Здание не построено');
+    if(S.workers.find(w=>w.building===buildingId))return UI.toast('Рабочий уже нанят');
+    const recs=DB.recipes.filter(r=>r.building===buildingId&&(!r.lvl||r.lvl<=S.level));
+    if(!recs.length)return UI.toast('В здании нет доступных рецептов');
+    if(S.workers.length>=CONFIG.MAX_WORKERS)return UI.toast('Максимум рабочих!');
+    if(S.gold<CONFIG.WORKER_PRICE)return UI.toast('Не хватает золота!');
+    S.gold-=CONFIG.WORKER_PRICE;
+    S.workers.push({building:buildingId,recipe:recs[0].id});
+    AudioEngine.playSFX('coin');
+    UI.toast(`👷 Рабочий нанят: ${b.name}`);
+    this.save();UI.update();UI.openBuilding(buildingId)
+  },
+  setWorkerRecipe(buildingId,recipeId){
+    const w=this.state.workers.find(w=>w.building===buildingId);if(!w)return;
+    const r=DB.recipes.find(r=>r.id===recipeId&&r.building===buildingId);if(!r)return;
+    w.recipe=recipeId;this.save();UI.update();
+    UI.toast(`👷 Делает: ${r.name}`)
+  },
+  fireWorker(buildingId){
+    const S=this.state;
+    const idx=S.workers.findIndex(w=>w.building===buildingId);
+    if(idx<0)return;
+    if(!confirm('Уволить рабочего?'))return;
+    S.workers.splice(idx,1);
+    this.save();UI.update();UI.openBuilding(buildingId)
+  },
+  checkAchievements(){
+    let newU=false;
+    ACHIEVEMENTS.forEach(a=>{
+      if(!this.state.achievements[a.id]&&a.check(this.state)){
+        this.state.achievements[a.id]=true;this.state.gold+=a.reward;
+        UI.toast(`🏆 ${a.name}! +${a.reward} 💰`);
+        if(a.avatar){if(!this.state.unlocked_avatars)this.state.unlocked_avatars=[];if(!this.state.unlocked_avatars.includes(a.avatar)){this.state.unlocked_avatars.push(a.avatar);UI.toast(`🎁 Аватар: ${a.avatar}`)}}
+        newU=true
+      }
+    });
+    if(newU)this.save()
+  },
+  checkAutoEvent(){
+    if(this.state.isEventForced)return;
+    const now=new Date(),tv=(now.getMonth()+1)*100+now.getDate();
+    let de=null;
+    for(const k in DB.events){const ev=DB.events[k],sv=ev.start.month*100+ev.start.day,evv=ev.end.month*100+ev.end.day;const act=(sv<=evv&&tv>=sv&&tv<=evv)||(sv>evv&&(tv>=sv||tv<=evv));if(act){de=k;break}}
+    if(this.state.activeEvent!==de){if(this.state.activeEvent)this.stopEvent();this.state.activeEvent=de;if(de)UI.toast(`🎪 ${DB.events[de].name}!`);UI.setEventsNav((this.state.cheats&&this.state.cheats.eventsUnlocked)||!!this.state.activeEvent)}
+  },
+  setEvent(id){
+    if(!DB.events[id])return;
+    const S=this.state;
+    if(S.activeEvent===id&&S.isEventForced){this.stopEvent();S.isEventForced=false;return}
+    if(S.activeEvent)this.stopEvent();
+    S.activeEvent=id;S.isEventForced=true;
+    UI.toast(`🎪 ${DB.events[id].name} ВКЛ`);UI.setEventsNav(true);
+    this.save();UI.update()
+  },
+  stopEvent(){
+    const S=this.state;if(!S.activeEvent||!DB.events[S.activeEvent])return;
+    const ev=DB.events[S.activeEvent];let gold=0,items=0;
+    for(const k in S.inv){if(k==='gem'||k==='house'||k.startsWith('seeds_'))continue;const isEv=ev.items[k]||Object.values(ev.crops).some(c=>c.seed===k||c.yield[0]===k);if(isEv&&S.inv[k]>0){gold+=S.inv[k]*(50*ev.priceMultiplier);items+=S.inv[k];delete S.inv[k]}}
+    for(let i=S.animals.length-1;i>=0;i--){const a=S.animals[i],ea=ev.animals[a.type];if(ea){gold+=ea.price;S.animals.splice(i,1);items++}}
+    S.plots.forEach(p=>{if(p.crop&&ev.crops[p.crop]){p.crop=null;p.days=0}});
+    S.gold+=gold;S.activeEvent=null;S.isEventForced=false;
+    if(items>0)UI.toast(`Ликвидация: ${items} шт. → +${gold} 💰`);
+    S.stats.eventsCompleted++;
+    UI.setEventsNav(S.cheats&&S.cheats.eventsUnlocked);
+    this.checkAchievements();this.save();UI.update()
+  },
+  doAction(type,e){
+    AudioEngine.playSFX('click');
+    const S=this.state,isGod=S.cheats&&S.cheats.godMode;
+    if(S.energy<1&&!isGod){AudioEngine.playSFX('error');return UI.toast('😴 Нет энергии!')}
+    if(this.getTotalItems()>=this.getBarnCapacity()){AudioEngine.playSFX('error');return UI.toast('📦 Амбар полон!')}
+    const tb=S.tech.tractor?2:1;let msg='';
+    const addInv=(item,qty)=>{if(item==='gem')S.gems+=qty;else S.inv[item]=(S.inv[item]||0)+qty;msg+=`+${qty} ${DB.items[item]||'📦'} `};
+    if(type==='chop'){addInv('wood',S.tools.axe?4:2);if(Math.random()<.35&&this.getTotalItems()<this.getBarnCapacity())addInv('apple',2);if(Math.random()<.05)addInv('gem',1);AudioEngine.playSFX('chop')}
+    else if(type==='mine'){if(this.getTotalItems()<this.getBarnCapacity())addInv('stone',S.tools.iron_pick?4:2);if(Math.random()<.15&&this.getTotalItems()<this.getBarnCapacity())addInv('iron_ore',2);if(Math.random()<.08&&this.getTotalItems()<this.getBarnCapacity())addInv('gold_ore',1);if(Math.random()<.05)addInv('gem',1);AudioEngine.playSFX('chop')}
+    else if(type==='forage'){if(Math.random()<.5)addInv('berries',4);else addInv('herb',3);if(Math.random()<.05)addInv('gem',1);AudioEngine.playSFX('harvest')}
+    else if(type==='fish'){if(Math.random()<(S.tools.rod?.9:.6)){addInv('fish',Math.random()<.25?2:1);msg='Поймал! '+msg}else msg='Сорвалась...';if(Math.random()<.05)addInv('gem',1);AudioEngine.playSFX('harvest')}
+    if(!isGod){S.energy-=1/tb;S.hunger=Math.max(0,S.hunger-1)}
+    if(e&&e.target){const r=e.target.getBoundingClientRect();UI.floatText(msg,r.left+r.width/2-20,r.top)}else UI.toast(msg);
+    this.save();UI.update()
+  },
+  plant(i,crop){
+    AudioEngine.playSFX('click');
+    const S=this.state,avail=this.getAvailableCrops();
+    if(!avail[crop])return;if(!S.plots[i]||S.plots[i].locked)return;
+    if(!this.canPlantCrop(crop))return;
+    const seed=avail[crop].seed;
+    if((S.inv[seed]||0)>0){S.inv[seed]--;S.plots[i]={crop,days:0,locked:false};this.save();UI.update()}
+  },
+  harvest(i){
+    AudioEngine.playSFX('harvest');
+    const S=this.state,p=S.plots[i];if(!p)return;
+    const c=this.getAvailableCrops()[p.crop];
+    if(!c||p.days<c.days)return;
+    const [item,qty]=c.yield;
+    const space=this.getBarnCapacity()-this.getTotalItems();
+    if(space<=0)return UI.toast('📦 Амбар полон!');
+    const add=Math.min(qty,space);
+    S.inv[item]=(S.inv[item]||0)+add;
+    if(Math.random()<.1)S.inv[c.seed]=(S.inv[c.seed]||0)+1;
+    S.plots[i]={crop:null,days:0,locked:false};
+    UI.toast(`🌾 Собрано: ${add} ${DB.items[item]||'📦'}`);
+    S.stats.cropsHarvested+=add;
+    S.stats.cropsByType[item]=(S.stats.cropsByType[item]||0)+add;
+    this.addExp(add*CONFIG.EXP.HARVEST);
+    this.checkAchievements();this.save();UI.update()
+  },
+  buyPlot(i){AudioEngine.playSFX('coin');const S=this.state;if(!S.plots[i])return;if(S.gold>=CONFIG.PLOT_PRICE){S.gold-=CONFIG.PLOT_PRICE;S.plots[i].locked=false;this.save();UI.update()}else UI.toast('Не хватает золота!')},
+  buyAnimal(type){
+    AudioEngine.playSFX('coin');
+    const S=this.state,a=this.getAnimalData(type);if(!a)return;
+    if(a.lvl>S.level)return UI.toast(`🔒 Нужен уровень ${a.lvl}`);
+    if(S.gold<a.price){AudioEngine.playSFX('error');return UI.toast('Не хватает золота!')}
+    S.gold-=a.price;S.animals.push({type,fed:false,daysWithoutFood:0,daysSinceProduct:0});
+    UI.toast(`🐾 Куплена ${a.name}!`);document.getElementById('modal-animal').classList.add('hidden');
+    S.stats.animalsBought++;
+    this.addExp(CONFIG.EXP.ANIMAL);
+    this.checkAchievements();this.save();UI.update()
+  },
+  feed(i){AudioEngine.playSFX('click');const S=this.state,a=S.animals[i];if(!a)return;if((S.inv.wheat||0)>0){S.inv.wheat--;a.fed=true;a.daysWithoutFood=0;this.save();UI.update()}else UI.toast('🌾 Нет пшеницы!')},
+  craft(id){
+    AudioEngine.playSFX('coin');
+    const S=this.state,t=DB.tools.find(x=>x.id===id);if(!t||S.tools[id])return;
+    for(const k in t.cost)if((S.inv[k]||0)<t.cost[k])return UI.toast('Не хватает ресурсов!');
+    for(const k in t.cost)S.inv[k]-=t.cost[k];
+    S.tools[id]=true;UI.toast(`🔨 ${t.name}`);
+    this.addExp(CONFIG.EXP.TOOL);
+    this.save();UI.update()
+  },
+  buyBuilding(id){
+    AudioEngine.playSFX('coin');
+    const S=this.state,b=DB.buildings.find(x=>x.id===id);if(!b||S.buildings[id])return;
+    if(b.lvl>S.level)return UI.toast(`🔒 Нужен уровень ${b.lvl}`);
+    if(S.gold<b.price){AudioEngine.playSFX('error');return UI.toast('Не хватает золота!')}
+    S.gold-=b.price;S.buildings[id]=true;UI.toast(`🏗️ ${b.name}`);
+    this.addExp(CONFIG.EXP.BUILD);
+    this.checkAchievements();this.save();UI.update();UI.closeModal('modal-building')
+  },
+  buyItem(item){
+    AudioEngine.playSFX('coin');
+    const S=this.state;
+    if(DB.recipes.some(r=>r.id===item&&r.building==='flower_shop'))return UI.toast('💐 Букеты только крафтятся');
+    let price=this.getBuyPrice(item);
+    if(price===null){if(S.activeEvent&&DB.events[S.activeEvent]){const ev=DB.events[S.activeEvent];for(const k in ev.crops)if(ev.crops[k].seed===item){price=30*ev.priceMultiplier;break}if(ev.items[item]&&price===null)price=50*ev.priceMultiplier}}
+    if(price===null)return UI.toast('Товар не продаётся');
+    if(S.gold<price){AudioEngine.playSFX('error');return UI.toast('Не хватает золота!')}
+    S.gold-=price;S.inv[item]=(S.inv[item]||0)+1;
+    AudioEngine.playSFX('buy');
+    this.save();UI.update()
+  },
+  sellItem(item){
+    AudioEngine.playSFX('sell');
+    const S=this.state;if(item.startsWith('seeds_')||item==='gem'||item==='house')return;
+    let price=this.getSellPrice(item);
+    if(!price)price=this.getActivePrices()[item];
+    if(!price)return;
+    if(S.inv[item]>0){S.inv[item]--;S.gold+=price;const info=this.getMarketInfo(item);if(info&&info.hot)S.stats.marketSells=(S.stats.marketSells||0)+1;this.addExp(CONFIG.EXP.SELL);this.checkAchievements();this.save();UI.update()}
+  },
+  sellAll(){
+    AudioEngine.playSFX('sell');
+    const S=this.state;let total=0,count=0;
+    for(const item in S.inv){
+      if(item.startsWith('seeds_')||item==='gem'||item==='house')continue;
+      let price=this.getSellPrice(item);if(!price)price=this.getActivePrices()[item];
+      if(price&&S.inv[item]>0){const info=this.getMarketInfo(item);if(info&&info.hot)S.stats.marketSells=(S.stats.marketSells||0)+S.inv[item];total+=price*S.inv[item];count+=S.inv[item];S.inv[item]=0}
+    }
+    S.gold+=total;
+    this.addExp(count*CONFIG.EXP.SELL);
+    this.checkAchievements();this.save();UI.update();
+    UI.toast(`💰 +${total} 💰`)
+  },
+  eat(item){
+    AudioEngine.playSFX('harvest');
+    const S=this.state;
+    if((S.inv[item]||0)>0&&DB.food[item]){
+      S.inv[item]--;S.hunger=Math.min(CONFIG.HUNGER_MAX,S.hunger+DB.food[item]);
+      if(DB.food[item]>=30&&S.hp<CONFIG.HP_MAX)S.hp=Math.min(CONFIG.HP_MAX,S.hp+5);
+      this.addExp(CONFIG.EXP.EAT);
+      this.save();UI.update()
+    }
+  },
+  upgradeBarn(){
+    AudioEngine.playSFX('coin');
+    const S=this.state;if(S.barnLevel>=CONFIG.BARN_MAX_LEVEL)return UI.toast('Максимум!');
+    const cost=CONFIG.BARN_UPGRADE_BASE+(S.barnLevel*CONFIG.BARN_UPGRADE_STEP);
+    if(S.gold<cost)return UI.toast('Не хватает золота!');
+    S.gold-=cost;S.barnLevel++;UI.toast(`🏗️ Амбар +${CONFIG.BARN_PER_LEVEL}`);this.save();UI.update()
+  },
+  sellGem(amount=1){if(amount<=0)return;const S=this.state;if(S.gems<amount)return UI.toast('Не хватает алмазов!');S.gems-=amount;S.gold+=amount*CONFIG.SELL_GEM_PRICE;AudioEngine.playSFX('coin');UI.toast(`💎 +${amount*CONFIG.SELL_GEM_PRICE} 💰`);this.save();UI.update()},
+  buyGem(amount=1){if(amount<=0)return;const S=this.state,cost=amount*CONFIG.BUY_GEM_PRICE;if(S.gold<cost)return UI.toast('Не хватает золота!');S.gold-=cost;S.gems+=amount;AudioEngine.playSFX('coin');UI.toast(`💎 Куплено ${amount}`);this.save();UI.update()},
+  revive(){
+    AudioEngine.playSFX('coin');
+    const S=this.state;
+    if(S.gems<CONFIG.REVIVE_COST_GEMS)return UI.toast(`Нужно ${CONFIG.REVIVE_COST_GEMS} 💎!`);
+    S.gems-=CONFIG.REVIVE_COST_GEMS;S.hp=CONFIG.HP_MAX;S.hunger=CONFIG.HUNGER_MAX;S.energy=CONFIG.ENERGY_MAX;S.isDead=false;
+    document.getElementById('death-screen').classList.add('hidden');document.getElementById('app').style.display='flex';
+    UI.toast('✨ Воскрешение!');this.save();UI.update()
+  },
+  endDay(){
+    AudioEngine.playSFX('click');
+    const S=this.state;if(S.isDead)return;
+    const isGod=S.cheats&&S.cheats.godMode;
+    S.date.day++;
+    if(S.date.day>this.getDaysInMonth(S.date.month,S.date.year)){S.date.day=1;S.date.month++;if(S.date.month>12){S.date.month=1;S.date.year++}const houses=S.inv.house||0;if(houses>0){const income=houses*CONFIG.RENT_PER_HOUSE;S.gold+=income;UI.toast(`🏘️ Аренда: +${income} 💰`)}}
+    S.day++;this.setWeather();this.refreshMarket();
+    if(S.tech.feeder)S.animals.forEach(a=>{if(!a.fed&&(S.inv.wheat||0)>0){S.inv.wheat--;a.fed=true}});
+    if(S.tech.collector&&S.autoPlantSeed){const crops=this.getAvailableCrops(),cd=crops[S.autoPlantSeed];if(cd)S.plots.forEach((p,i)=>{if(!p.crop&&!p.locked&&(S.inv[cd.seed]||0)>0){S.inv[cd.seed]--;S.plots[i]={crop:S.autoPlantSeed,days:0,locked:false}}})}
+    S.plots.forEach(p=>{if(p.crop){let g=1;if(S.weather==='rain')g++;if(S.tech.sprinklers)g++;p.days+=g}});
+    if(S.tech.collector){const crops=this.getAvailableCrops();S.plots.forEach((p,i)=>{const c=crops[p.crop];if(c&&p.days>=c.days&&this.getTotalItems()<this.getBarnCapacity()){const [item,qty]=c.yield,space=this.getBarnCapacity()-this.getTotalItems(),add=Math.min(qty,space);if(add>0){S.inv[item]=(S.inv[item]||0)+add;S.stats.cropsHarvested+=add;S.stats.cropsByType[item]=(S.stats.cropsByType[item]||0)+add;this.addExp(add)}if(add>=qty)S.plots[i]={crop:null,days:0,locked:false}}})}
+    if(S.workers&&S.workers.length){S.workers.forEach(w=>{if(!S.buildings[w.building])return;const r=DB.recipes.find(r=>r.id===w.recipe&&r.building===w.building);if(!r)return;let maxCraft=Infinity;for(const k in r.cost)maxCraft=Math.min(maxCraft,Math.floor((S.inv[k]||0)/r.cost[k]));const space=this.getBarnCapacity()-this.getTotalItems();maxCraft=Math.min(maxCraft,space);if(maxCraft<1)return;for(const k in r.cost)S.inv[k]-=r.cost[k]*maxCraft;S.inv[r.id]=(S.inv[r.id]||0)+maxCraft;this.addExp(CONFIG.EXP.RECIPE*maxCraft)})}
+    const animals=this.getAvailableAnimals();
+    for(let i=S.animals.length-1;i>=0;i--){const a=S.animals[i],data=animals[a.type];if(!data)continue;if(!a.fed){a.daysWithoutFood++;if(a.daysWithoutFood>=2){S.animals.splice(i,1);UI.toast(`💀 ${data.name} умерла!`);continue}}else{a.daysWithoutFood=0;a.fed=false}a.daysSinceProduct++;if(a.daysSinceProduct>=data.interval&&this.getTotalItems()<this.getBarnCapacity()){S.inv[data.product]=(S.inv[data.product]||0)+1;a.daysSinceProduct=0}}
+    if(!isGod){S.hunger=Math.max(0,S.hunger-CONFIG.HUNGER_PER_DAY);if(S.hunger<=0){S.hp-=CONFIG.HP_PENALTY_HUNGER;UI.toast(`🍗 Голод! -${CONFIG.HP_PENALTY_HUNGER} HP`)}if(S.hp<=0){S.isDead=true;S.energy=0;this.save();document.getElementById('app').style.display='none';document.getElementById('death-screen').classList.remove('hidden');return}S.energy=CONFIG.ENERGY_MAX}
+    this.addExp(CONFIG.EXP.DAY);
+    this.checkAchievements();this.save();UI.update();
+    UI.toast(`🌅 Новый день. Погода: ${S.weather}`);
+    this.setDailyBadge();
+  },
+  reset(){
+    if(!confirm('Удалить прогресс?'))return;
+    this.newGame();this.save();UI.update();UI.closeSettings();
+    document.getElementById('death-screen').classList.add('hidden');
+    document.getElementById('app').style.display='flex'
+  }
+};
+
+function validateDB(){
+  const errors=[],warnings=[];
+  const has=(obj,k)=>obj&&Object.prototype.hasOwnProperty.call(obj,k);
+  for(const k in DB.crops){const c=DB.crops[k];if(!has(DB.items,c.seed))errors.push(`crop ${k}: seed ${c.seed}`);if(!has(DB.prices,c.seed))errors.push(`crop ${k}: price ${c.seed}`);if(Array.isArray(c.yield)&&!has(DB.items,c.yield[0]))errors.push(`crop ${k}: yield ${c.yield[0]}`)}
+  for(const k in DB.animals){const a=DB.animals[k];if(!has(DB.items,a.product))errors.push(`animal ${k}: product ${a.product}`);if(!has(DB.prices,a.product))errors.push(`animal ${k}: price ${a.product}`)}
+  for(const r of DB.recipes){if(!DB.buildings.find(b=>b.id===r.building))errors.push(`recipe ${r.id}: building ${r.building}`);for(const k in r.cost)if(!has(DB.items,k))errors.push(`recipe ${r.id}: cost ${k}`);if(!has(DB.items,r.id))errors.push(`recipe ${r.id}: result ${r.id}`)}
+  if(errors.length)console.error('❌ DB:',errors);else console.log('✅ DB OK');
+  if(warnings.length)console.warn('⚠️',warnings);
+  return {errors,warnings}
+}
+
+window.UI=UI;window.Game=Game;window.Auth=Auth;window.Cheats=Cheats;window.AudioEngine=AudioEngine;window.CONFIG=CONFIG;window.validateDB=validateDB;window.renderIcon=renderIcon;window.safeSvgUri=safeSvgUri;
+
+window.onload=()=>{
+  if(localStorage.getItem('hutor_theme')==='light')document.body.classList.add('light');
+  setTimeout(()=>{document.getElementById('splash').classList.add('hide');setTimeout(()=>document.getElementById('splash').remove(),500)},1200);
+  setTimeout(()=>{
+    try{
+      Auth.init();
+      validateDB();
+      if(Game.state){Game.setDailyBadge();if(Game.canClaimDaily())setTimeout(()=>UI.openDaily(),1500)}
+    }catch(e){console.error('Init:',e)}
+  },1300);
+};
+
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>console.log('SW: no sw.js (опционально)'))})}
+</script>
+</body>
+</html>
